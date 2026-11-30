@@ -14,9 +14,7 @@
 
 </div>
 
-在 **OpenCode Desktop** 的 composer 里，把粗糙草稿扩展成结构化提示词，并原地写回。
-
-**状态：** 实验版，已发布到 npm：`opencode-prompt-optimization@0.2.0`，另有 [CHANGELOG.md](../CHANGELOG.md) 中 *Unreleased* 列的改动。OpenCode Desktop 的 GUI 插件 API 仍是 experimental，请锁定你测试的 OpenCode 版本。
+**状态：** 实验版，已发布到 npm：`opencode-prompt-optimization@0.2.0`，其他改动见 [CHANGELOG.md](../CHANGELOG.md) 的 *Unreleased* 一节。OpenCode Desktop 的 GUI 插件 API 仍是 experimental，请锁定你测试的 OpenCode 版本。
 
 ## 适合谁
 
@@ -179,7 +177,7 @@ Windows 路径示例：
 3. 等待模型返回期间工具栏图标会显示旋转的渐变光环，结果会写回 composer
 4. 自己检查/修改，然后按 Enter 发送
 
-**引用与命令**：`@文件` 引用、附件引用和开头的 `/命令` 在调用模型前会替换成 `[[ref1]]`、`[[ref2]]` 占位符，返回后原样还原，只改写你的正文。引用在句首、句中、句尾都一样处理，优化、撤销、切换版本后仍是可点击的 mention 芯片。同一条引用可以在改写结果里重复出现（指代同一个文件时），但每个引用必须至少保留一次、且不得出现新的编号，否则结果不会写回，并会弹出提示。
+**引用与命令**：`@文件` 引用、附件引用和开头的 `/命令` 在调用模型前会替换成 `[[ref1]]`、`[[ref2]]` 占位符，返回后原样还原，只改写你的正文。引用在句首、句中、句尾都一样处理，优化、撤销、切换版本后仍是可点击的 mention 芯片。同一条引用可以在改写结果里重复出现（指代同一个文件时），但每个引用至少要出现一次，也不能出现新的编号；否则结果不会写回，同时弹出提示。
 
 入口：
 
@@ -253,7 +251,7 @@ prompt-optimization.settings
 
 </details>
 
-差别在于：草稿只说了一个功能，结果补上了目标、做与不做、项目里真实存在的事实（已有依赖、code-review-graph 的使用要求）、编号要求、产出物和可自行验证的验收项。`未验证` 是第 6 条要求起了作用——模型宁愿标注没查证的第三方 API，也不编造用法。
+差别在于：草稿只提了一个功能，结果补上了目标、做与不做、项目里真实存在的事实（已有依赖、code-review-graph 的使用要求）、编号要求、产出物和可自行验证的验收项。`未验证` 是第 6 条要求起了作用——模型宁愿标注没查证的第三方 API，也不编造用法。
 
 ## 会话目录（实验）
 
@@ -357,7 +355,7 @@ Desktop GUI API 没有 composer 工具栏插槽。插件在 composer DOM 里按 
 - `setText()` 会把 `@` mention chip 压平成纯文本；因此插件直接改写 `[data-component="composer-editor"]` 以保留 mention 节点（每个 mention 芯片在优化、撤销和版本切换后都保留），找不到该编辑器时才回退 `setText`
 - 思考强度选择器只在选定显式模型后出现：设置页在 settings 路由读不到 composer 的模型，因此 `auto` / `composer` / 留空一律表示「跟随 composer」
 - 没有 TUI 实现
-- 会话目录依赖未公开的 `data-message-id` / `message-<id>`；未渲染的消息会通过短暂滚动时间线来定位，比已加载历史更早的消息需要先「加载更早」
+- 会话目录依赖未公开的 `data-message-id` / `message-<id>`；未渲染的消息会通过短暂滚动时间线定位；比已加载历史更早的消息需要先「加载更早」
 - 慢模型可能超过 `timeoutMs`
 
 ## 开发
