@@ -2,7 +2,7 @@
 
 # opencode-prompt-optimization
 
-**Expand rough drafts into structured prompts — in place, inside the OpenCode Desktop composer.**
+**One click in the composer turns a rough draft into a structured, verifiable prompt — scope, requirements and acceptance checks spelled out, `@` mentions kept, on your own model.**
 
 [![CI](https://github.com/rwjxrj/opencode-prompt-optimization/actions/workflows/ci.yml/badge.svg)](https://github.com/rwjxrj/opencode-prompt-optimization/actions/runs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -10,13 +10,15 @@
 
 [English](README.md) · [简体中文](docs/README.zh-CN.md)
 
+![One-click expand in the composer](https://github.com/rwjxrj/opencode-prompt-optimization/releases/download/v0.3.2/demo-zh.gif)
+
 ![opencode-prompt-optimization featured banner](assets/featured.png)
 
 </div>
 
-The plugin is a small OpenCode Desktop extension: it reads the current draft, asks your own connected model to expand it, writes the result back into the composer, and leaves the send action to you. It never sends a message, never writes session history, and never proxies model credentials.
+The plugin is a small OpenCode Desktop extension: it puts one button in the composer, reads the draft, asks your own connected model to expand it into goals, scope, requirements, deliverables and acceptance checks, then writes the result back in place. Your `@` mentions stay real chips, the last five versions stay undoable, and Enter is still yours to press. It never sends a message, never writes session history, and never proxies model credentials.
 
-**Status:** experimental, published to npm as `opencode-prompt-optimization@0.2.0`, plus the changes listed under *Unreleased* in [CHANGELOG.md](CHANGELOG.md). The OpenCode Desktop GUI plugin API is still marked experimental upstream; pin the OpenCode version you test against.
+**Status:** experimental, published to npm as `opencode-prompt-optimization@0.3.2`. The OpenCode Desktop GUI plugin API is still marked experimental upstream; pin the OpenCode version you test against.
 
 **Who it is for:** OpenCode Desktop users who write natural-language prompts and want a more structured first draft without leaving the composer. It is not a TUI plugin and it does not send messages for you.
 
@@ -36,6 +38,8 @@ The button sits left of the send button. The draft above is the one expanded in 
 - Writes the result back into the composer so you can edit it before sending.
 - Keeps up to five generated versions in memory for the current window.
 - Adds toast actions for **Undo** and **Regenerate**.
+- One click in the composer toolbar: the icon shows a gradient ring while the model works, flips to a green check when the rewrite lands, and the composer border animates too.
+- Picks the model and reasoning effort in Settings; leaving them empty follows the composer. Keeps `@` mentions and a leading `/command` intact as real chips.
 - Can read a small, whitelisted set of project facts to make the expansion more specific.
 - Supports a concise mode (~800 characters) and a full-expansion mode.
 - Ships English and Simplified Chinese UI text.

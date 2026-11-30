@@ -2,7 +2,7 @@
 
 # opencode-prompt-optimization
 
-**在 OpenCode Desktop 的 composer 里，把粗糙草稿原地扩展为结构化提示词。**
+**在 composer 里点一下，把粗糙草稿扩成结构化提示词——范围、要求、验收标准一次写清，`@` 引用保持原样，模型用你自己的。**
 
 [![CI](https://github.com/rwjxrj/opencode-prompt-optimization/actions/workflows/ci.yml/badge.svg)](https://github.com/rwjxrj/opencode-prompt-optimization/actions/runs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
@@ -10,11 +10,13 @@
 
 [English](../README.md) · [简体中文](README.zh-CN.md)
 
+![在 composer 里一键扩写](https://github.com/rwjxrj/opencode-prompt-optimization/releases/download/v0.3.2/demo-zh.gif)
+
 ![opencode-prompt-optimization](../assets/featured.png)
 
 </div>
 
-**状态：** 实验版，已发布到 npm：`opencode-prompt-optimization@0.2.0`，其他改动见 [CHANGELOG.md](../CHANGELOG.md) 的 *Unreleased* 一节。OpenCode Desktop 的 GUI 插件 API 仍是 experimental，请锁定你测试的 OpenCode 版本。
+**状态：** 实验版，已发布到 npm：`opencode-prompt-optimization@0.3.2`。OpenCode Desktop 的 GUI 插件 API 仍是 experimental，请锁定你测试的 OpenCode 版本。
 
 ## 适合谁
 
@@ -43,6 +45,8 @@
 - 把模糊需求补成：目标、范围、约束、产出、验收方式
 - 原地写回 composer，可继续编辑
 - toast 提供「撤销」和「重生成」
+- 点一下 composer 工具栏的按钮即可扩写：图标在模型工作时显示渐变环，完成后变成绿色对勾，composer 边框也有同样的动效
+- 设置页可选模型和思考度，留空则跟随 composer；`@` 引用和开头的 `/command` 原样保留
 - 最多保留 5 个版本，仅在当前窗口内存中
 - 简洁模式（约 800 字符）和充分展开模式
 - 界面提供英文与简体中文文案
