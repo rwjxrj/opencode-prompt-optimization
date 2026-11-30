@@ -2,6 +2,11 @@
 
 Notable changes, grouped by type (Added / Changed / Fixed / Removed). Version 0.3.2 onward follows this grouping; earlier entries are kept as-is.
 
+## 0.3.3 — 2026-11-30
+
+### Changed
+- **Documentation rewrite.** The English and Chinese READMEs are rewritten for the plugin as it is today: npm/CI/desktop badges, a navigation bar, a three-step Quick Start, a feature table, the composer demo GIF, and refreshed install, configuration and FAQ sections. Stale `0.2.0` references and the "Unreleased" note are gone.
+
 ## 0.3.2 — 2026-11-30
 
 ### Added

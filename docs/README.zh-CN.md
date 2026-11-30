@@ -2,225 +2,109 @@
 
 # opencode-prompt-optimization
 
-**在 composer 里点一下，把粗糙草稿扩成结构化提示词——范围、要求、验收标准一次写清，`@` 引用保持原样，模型用你自己的。**
+**在 composer 里点一下，把粗糙草稿扩成结构化、可验证的提示词——范围、要求、验收标准一次写清，`@` 引用保持原样，模型用你自己的。**
 
-[![CI](https://github.com/rwjxrj/opencode-prompt-optimization/actions/workflows/ci.yml/badge.svg)](https://github.com/rwjxrj/opencode-prompt-optimization/actions/runs)
+[![CI](https://github.com/rwjxrj/opencode-prompt-optimization/actions/workflows/ci.yml/badge.svg)](https://github.com/rwjxrj/opencode-prompt-optimization/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/opencode-prompt-optimization?color=cb3837)](https://www.npmjs.com/package/opencode-prompt-optimization)
+[![OpenCode Desktop](https://img.shields.io/badge/OpenCode_Desktop-2.2.5-8b5cf6)](https://opencode.ai)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
-![OpenCode Desktop](https://img.shields.io/badge/OpenCode_Desktop-2.2.5-8b5cf6)
 
 [English](../README.md) · [简体中文](README.zh-CN.md)
 
-![在 composer 里一键扩写](https://github.com/rwjxrj/opencode-prompt-optimization/releases/download/v0.3.2/demo-zh.gif)
+[快速开始](#快速开始) · [核心特性](#核心特性) · [界面截图](#界面截图) · [配置与设置](#配置与设置) · [相关文档](#相关文档) · [常见问题](#常见问题)
 
-![opencode-prompt-optimization](../assets/featured.png)
+![opencode-prompt-optimization 特色横幅](../assets/featured.png)
+
+![在 OpenCode Desktop composer 中一键扩写提示词](https://github.com/rwjxrj/opencode-prompt-optimization/releases/download/v0.3.2/demo-zh.gif)
+
+*演示：在 OpenCode Desktop 输入框（composer）中点击发送按钮左侧的扩写图标，把一句简短草稿扩写为结构化提示词——模型处理期间图标与输入框边框呈现渐变流光动效，完成后变为绿色对勾并原地写回结果。*
 
 </div>
 
-**状态：** 实验版，已发布到 npm：`opencode-prompt-optimization@0.3.2`。OpenCode Desktop 的 GUI 插件 API 仍是 experimental，请锁定你测试的 OpenCode 版本。
+---
 
-## 适合谁
+## 简介
 
-- 使用 OpenCode Desktop 的个人开发者
-- 习惯用自然语言描述需求，但不想每次手写结构化提示词
-- 希望结果留在 composer 里，自己检查、修改后再按 Enter
+**opencode-prompt-optimization** 是一个轻量的 OpenCode Desktop GUI 插件。它在 composer 工具栏添加一键扩写按钮，读取你的草稿后交由你已连接的模型扩展为包含目标、范围、约束、产出物与验收标准的结构化提示词，并原地写回输入框。
 
-不适用于终端 TUI。插件不会自动发送消息，也不会写入会话历史。
+- **适用人群：** 使用 OpenCode Desktop、习惯用自然语言描述需求并希望直接获得结构化初稿的开发者。
+- **完全可控：** `@` 引用保持为真实的 mention 芯片，当前窗口内存保留最近 5 个可撤销版本，发送仍由**你自己**按 Enter 决定。
+- **零副作用：** 不会自动发送消息、不会写入会话历史，也不会代理任何模型凭据。
+- **当前状态：** 实验版（npm 已发布 `opencode-prompt-optimization@0.3.2`）。OpenCode Desktop 的 GUI 插件 API 仍为 experimental，建议锁定所测试的 OpenCode 版本。
 
-## 截图
+---
 
-| composer（空闲） | composer（展开中） |
+## 快速开始
+
+### 环境要求
+
+- **OpenCode Desktop 2.2.5**（本版本构建与测试基线；不支持终端 TUI）
+- 已在 OpenCode 中连接可用的模型供应商（使用你自己的账号 / BYOK）
+- **Node.js `^20.19.0 || >=22.12.0`** 与 npm（仅从源码构建时需要）
+
+### 三步上手
+
+1. **安装插件**
+
+   ```bash
+   opencode plugin add opencode-prompt-optimization
+   ```
+
+2. **重载 OpenCode Desktop**
+
+   重启或重载 Desktop 窗口（GUI bundle 在窗口启动时加载），确认输入框发送按钮左侧出现了扩写图标。
+
+3. **扩写第一条提示词**
+
+   在 composer 中输入草稿（例如：`帮我做一个数据看板，包含筛选和导出`），点击扩写图标（或输入 `/expand <text>`、或在命令面板运行 **Expand prompt**），检查或微调结构化结果后按 `Enter` 发送。
+
+> 如需手动编辑 `opencode.jsonc`、直接通过 npm 安装或从源码构建，请参见[完整安装指南](#安装方式)。
+
+---
+
+## 核心特性
+
+| 模块 | 能力说明 |
 |---|---|
-| ![发送按钮左侧的展开图标](../assets/screenshots/composer-idle.png) | ![模型工作时的渐变边框](../assets/screenshots/composer-loading.png) |
+| **结构化扩写** | 将模糊需求扩展为**目标、范围、上下文、要求、产出、验收**等结构化章节；支持**简洁模式**（约 800 字符）与**充分展开模式**。 |
+| **原地写回与版本栈** | 结果直接写回 composer 便于继续编辑；当前窗口内存保留最多 **5 个版本**，toast 提供**撤销**与**重生成**按钮。 |
+| **引用与命令无损保留** | 调用模型前将 `@file` 引用、附件及开头的 `/command` 掩码为 `[[refN]]`，返回后原样还原为可点击的 mention 芯片。 |
+| **直观的动效反馈** | 扩写时工具栏图标显示旋转渐变光环、composer 边框呈现流光动效，完成后变为绿色对勾。 |
+| **模型与思考强度** | 可在设置页指定 `provider/model` 及思考强度（Thinking / `variant`），留空则跟随 composer；内置 `*gpt*` 与 `*claude*` 提示词家族。 |
+| **项目上下文感知** | 按严格白名单读取 `package.json`、规则文件与当前 git 分支/改动文件，让扩写贴合项目真实情况。 |
+| **双语与输出语言** | 内置英文与简体中文界面文案；输出语言默认跟随应用界面语言，也可固定中文、英文或跟随草稿输入语言。 |
+| **会话目录 *(实验)*** | 可选右侧面板，按顺序列出当前会话中你发出的消息，支持点击跳转、阅读位置高亮、**加载更早**与**最新**。 |
 
-按钮在发送按钮左侧；上图的草稿就是下面「输出示例」里的那一句。
+---
+
+## 界面截图
+
+| composer（空闲） | composer（扩写中） |
+|---|---|
+| ![发送按钮左侧的扩写图标](../assets/screenshots/composer-idle.png) | ![模型工作时的渐变边框](../assets/screenshots/composer-loading.png) |
+
+*扩写按钮位于发送按钮左侧；模型生成期间图标环与输入框边框均会播放动效（完整交互流程见顶部[演示 GIF](#opencode-prompt-optimization)）。*
 
 ![提示词优化设置页](../assets/screenshots/settings-zh.png)
 
-模型选择器可搜索供应商/模型，也可直接输入 `provider/model`：
+*设置页（`Settings > Prompt Optimization`）：可配置模式、输出语言、模型、思考强度、项目感知、会话目录与工具栏动效。*
 
 ![模型选择器](../assets/screenshots/settings-zh-picker.png)
 
-## 功能
+*通栏模型选择器：支持搜索已连接的供应商/模型，使用 `auto` / `composer` 预设，或直接输入 `provider/model`。*
 
-- 把模糊需求补成：目标、范围、约束、产出、验收方式
-- 原地写回 composer，可继续编辑
-- toast 提供「撤销」和「重生成」
-- 点一下 composer 工具栏的按钮即可扩写：图标在模型工作时显示渐变环，完成后变成绿色对勾，composer 边框也有同样的动效
-- 设置页可选模型和思考度，留空则跟随 composer；`@` 引用和开头的 `/command` 原样保留
-- 最多保留 5 个版本，仅在当前窗口内存中
-- 简洁模式（约 800 字符）和充分展开模式
-- 界面提供英文与简体中文文案
-- 优化结果默认跟随界面语言（中文或英文）；也可固定中文/英文，或跟随草稿的输入语言
-- 可读取白名单内的项目信息：`package.json`、规则文件、git 状态
-- 支持 `*gpt*` / `*claude*` 家族指令
-- 可选「会话目录」：右侧面板列出你的消息，点击跳转到对应位置
-
-## 要求
-
-- OpenCode Desktop **2.2.5**（当前验证版本）
-- Node.js **^20.19.0 或 >=22.12.0**（仅从源码构建时需要）
-- 已在 OpenCode 中连接 provider/model
-
-## 安装
-
-把插件加入**全局** OpenCode 配置；Desktop 只从全局配置加载 GUI 插件：
-
-- macOS / Linux：`~/.config/opencode/opencode.jsonc`
-- Windows：`C:\Users\<you>\.config\opencode\opencode.jsonc`
-
-### 从 npm 安装（推荐）
-
-```bash
-opencode plugin add opencode-prompt-optimization
-```
-
-要锁定版本，在后面追加版本号：`opencode plugin add opencode-prompt-optimization@0.2.0`。只写包名时停留在安装时的版本；`opencode plugin update` 会更新到最新版。
-
-也可以手动配置：
-
-```jsonc
-{
-  "shell": "powershell",
-  "plugins": [
-    {
-      "package": "opencode-prompt-optimization",
-      "options": {
-        "mode": "concise",
-        "model": "auto",
-        "projectContext": true,
-        "timeoutMs": 30000
-      }
-    }
-  ]
-}
-```
-
-不需要 options 时，直接写包名即可：
-
-```jsonc
-{
-  "plugins": ["opencode-prompt-optimization"]
-}
-```
-
-### 直接用 npm 安装
-
-`opencode plugin add` 内部会调用 npm。如果你想自己管理安装：
-
-```bash
-npm install opencode-prompt-optimization@0.2.0
-```
-
-然后用绝对路径把安装目录加入配置，因为 OpenCode 不会自动扫描 `node_modules`：
-
-```jsonc
-{
-  "plugins": [
-    {
-      "package": "/absolute/path/to/node_modules/opencode-prompt-optimization",
-      "options": { "mode": "concise" }
-    }
-  ]
-}
-```
-
-### 从源码构建
-
-```bash
-git clone https://github.com/rwjxrj/opencode-prompt-optimization.git
-cd opencode-prompt-optimization
-npm ci
-```
-
-`npm ci` 会通过 `prepare` 自动构建 `dist/`。
-
-构建产物：
-
-```text
-dist/index.js              服务端
-dist/rpc.js                RPC 契约
-dist/gui-experimental.cjs  Desktop GUI bundle
-```
-
-把全局配置指向源码目录：
-
-```jsonc
-{
-  "shell": "powershell",
-  "plugins": [
-    {
-      "package": "/absolute/path/to/opencode-prompt-optimization",
-      "options": {
-        "mode": "concise",
-        "model": "auto",
-        "projectContext": true,
-        "timeoutMs": 30000
-      }
-    }
-  ]
-}
-```
-
-Windows 路径示例：
-
-```jsonc
-"package": "D:/path/to/opencode-prompt-optimization"
-```
-
-### 重载并确认
-
-重载 Desktop 窗口，或重启 OpenCode Desktop。GUI bundle 在窗口启动时加载，首次安装后只重载服务端不够。
-
-- **Settings > Extensions > Plugins** 中会出现 `prompt-optimization`
-- 命令面板有 **Expand prompt**
-- composer 发送按钮左侧有展开图标，悬停显示 **Optimize prompt**
-
-## 使用
-
-1. 在 composer 写草稿，例如：`帮我做一个数据看板，包含筛选和导出`
-2. 点击发送按钮左侧的图标，或在命令面板搜索 **Expand prompt**，或输入 `/expand <text>`
-3. 等待模型返回期间工具栏图标会显示旋转的渐变光环，结果会写回 composer
-4. 自己检查/修改，然后按 Enter 发送
-
-**引用与命令**：`@文件` 引用、附件引用和开头的 `/命令` 在调用模型前会替换成 `[[ref1]]`、`[[ref2]]` 占位符，返回后原样还原，只改写你的正文。引用在句首、句中、句尾都一样处理，优化、撤销、切换版本后仍是可点击的 mention 芯片。同一条引用可以在改写结果里重复出现（指代同一个文件时），但每个引用至少要出现一次，也不能出现新的编号；否则结果不会写回，同时弹出提示。
-
-入口：
-
-| 入口 | 方式 |
-|---|---|
-| composer 工具栏 | 点击发送按钮左侧的图标（悬停显示「提示词优化」） |
-| 命令面板 | 搜索 `Expand prompt` |
-| 斜杠 | `/expand <text>` |
-| 重生成 | toast 按钮，或命令面板 **Regenerate prompt** |
-| 撤销 | toast 按钮，或命令面板 **Restore original prompt** |
-| 版本切换 | 命令面板 **Previous expanded version** / **Next expanded version** |
-| 切换模式 | 命令面板 **Toggle expansion mode** |
-| 会话目录 | 命令面板 **Toggle session outline**，或侧栏 `+` 菜单 |
-| 设置 | 命令面板 **Prompt Optimization settings** |
-
-没有默认快捷键。可在 **Settings > Shortcuts** 绑定：
-
-```text
-prompt-optimization.expand
-prompt-optimization.regenerate
-prompt-optimization.restore
-prompt-optimization.previous
-prompt-optimization.next
-prompt-optimization.mode
-prompt-optimization.outline
-prompt-optimization.settings
-```
+---
 
 ## 输出示例
 
-草稿，原样输入：
+**原始草稿（原样输入）：**
 
 > 帮我做一个数据看板，包含筛选和导出
 
-开启「项目感知」后，一次运行（简洁模式）的结果：
+开启**项目感知**后，**简洁模式**下的一次扩写结果如下：
 
 <details>
-<summary>展开后的提示词</summary>
+<summary>点击查看扩写后的提示词</summary>
 
 ```markdown
 ## 目标
@@ -256,134 +140,306 @@ prompt-optimization.settings
 
 </details>
 
-差别在于：草稿只提了一个功能，结果补上了目标、做与不做、项目里真实存在的事实（已有依赖、code-review-graph 的使用要求）、编号要求、产出物和可自行验证的验收项。`未验证` 是第 6 条要求起了作用——模型宁愿标注没查证的第三方 API，也不编造用法。
+对比可见：原草稿只提了一个功能，扩写后自动补齐了目标、做与不做、项目真实依赖与规范上下文、编号要求、产出物以及可自测的验收项；第 6 条要求还促使模型对未查证的第三方 API 标注「未验证」而非凭空编造。
 
-## 会话目录（实验）
+---
 
-默认关闭。先在 **Settings > Prompt Optimization** 中启用，然后运行 **切换会话目录**，或在右侧面板的 `+` 菜单里选择 **会话目录**。
+## 安装方式
 
-- 按顺序列出当前会话里你发的消息，去掉 markdown 标记并编号
-- 点击条目滚动到对应消息；阅读位置所在条目会高亮
-- **加载更早** 通过官方消息存储拉取更早的分页
-- **最新** 回到时间线底部
+请将插件添加到 OpenCode 的**全局**配置文件（Desktop 仅从全局配置加载 GUI 插件）：
 
-它依赖宿主的内部结构：时间线会输出 `data-message-id` 行和 `message-<id>` 锚点，但这两个都不是公开插件 API。找不到目标时插件会提示「消息尚未加载」，而不是猜测位置。OpenCode 升级后需要重新验证。
+- **macOS / Linux：** `~/.config/opencode/opencode.jsonc`
+- **Windows：** `C:\Users\<you>\.config\opencode\opencode.jsonc`
 
-## 设置
+### 从 npm 安装（推荐）
 
-打开 **Settings > Prompt Optimization**，或运行 **Prompt Optimization settings**。
+```bash
+opencode plugin add opencode-prompt-optimization
+```
 
-| 设置 | 说明 |
+如需锁定版本可追加版本号（例如 `opencode plugin add opencode-prompt-optimization@0.3.2`）；不带版本号时停留在安装版本，可通过 `opencode plugin update` 更新到最新版。
+
+也可以手动编辑 `opencode.jsonc`：
+
+```jsonc
+{
+  "plugins": ["opencode-prompt-optimization"]
+}
+```
+
+带自定义选项的配置示例：
+
+```jsonc
+{
+  "shell": "powershell",
+  "plugins": [
+    {
+      "package": "opencode-prompt-optimization",
+      "options": {
+        "mode": "concise",
+        "model": "auto",
+        "projectContext": true,
+        "timeoutMs": 30000
+      }
+    }
+  ]
+}
+```
+
+### 直接用 npm 安装
+
+如果你自行管理依赖安装，请使用 npm 安装并将绝对路径写入配置（OpenCode 不会自动扫描 `node_modules`）：
+
+```bash
+npm install opencode-prompt-optimization@0.3.2
+```
+
+```jsonc
+{
+  "plugins": [
+    {
+      "package": "/absolute/path/to/node_modules/opencode-prompt-optimization",
+      "options": { "mode": "concise" }
+    }
+  ]
+}
+```
+
+### 从源码构建
+
+```bash
+git clone https://github.com/rwjxrj/opencode-prompt-optimization.git
+cd opencode-prompt-optimization
+npm ci
+```
+
+`npm ci` 会通过 `prepare` 脚本自动构建 `dist/`（包含 `dist/index.js` 服务端、`dist/rpc.js` RPC 契约、`dist/gui-experimental.cjs` Desktop GUI bundle）。随后将全局配置指向源码目录（Windows 路径请使用正斜杠，如 `"D:/path/to/opencode-prompt-optimization"`）：
+
+```jsonc
+{
+  "shell": "powershell",
+  "plugins": [
+    {
+      "package": "/absolute/path/to/opencode-prompt-optimization",
+      "options": {
+        "mode": "concise",
+        "model": "auto",
+        "projectContext": true,
+        "timeoutMs": 30000
+      }
+    }
+  ]
+}
+```
+
+### 重载并确认
+
+重载 Desktop 窗口或重启 OpenCode Desktop 后确认：
+
+- **Settings > Extensions > Plugins** 中出现已启用的 `prompt-optimization`。
+- 命令面板中存在 **Expand prompt**。
+- composer 发送按钮左侧出现扩写图标，悬停显示 **提示词优化** / **Optimize prompt**。
+
+---
+
+## 使用指南
+
+### 触发入口
+
+| 入口 | 方式 |
 |---|---|
-| Mode | 简洁 / 充分展开 |
-| 输出语言 | 跟随界面语言（默认）、固定中文/英文，或跟随草稿的输入语言 |
-| Model | 通栏选择器：搜索已连接的供应商/模型，或直接输入 `provider/model` 使用 |
-| Thinking | 扩展时的思考强度；留空跟随 composer |
-| Project context | 是否读取项目信息 |
-| Session outline | 实验性右侧消息目录，点击跳转 |
-| Toolbar animation | 扩展草稿时播放图标动效（默认开启） |
-| 支持项目 | 打开 GitHub 仓库去点 Star；首次成功扩展时，「已扩展」toast 里也会出现一次「在 GitHub 上 Star」按钮 |
+| **composer 工具栏** | 点击发送按钮左侧的图标（悬停显示「提示词优化」） |
+| **命令面板** | 搜索 `Expand prompt` |
+| **斜杠命令** | 输入 `/expand <text>` |
+| **重生成** | toast 按钮，或命令面板 **Regenerate prompt** |
+| **撤销还原** | toast **撤销**按钮，或命令面板 **Restore original prompt** |
+| **切换版本** | 命令面板 **Previous expanded version** / **Next expanded version** |
+| **切换模式** | 命令面板 **Toggle expansion mode** |
+| **会话目录** | 命令面板 **Toggle session outline**，或右侧面板 `+` 菜单 |
+| **设置** | 命令面板 **Prompt Optimization settings** |
 
-模型选择器通过插件的 `catalog` RPC 读取供应商目录，GUI 只使用公开插件 API。留空时显示灰色占位并跟随 `opencode.jsonc`；`auto` 与 `composer` 是选择器里的预设胶囊。选择器工具条右侧的「思考强度」列出该模型的 variant（对应供应商的 `reasoningEffort`）：留空跟随 composer，选中值作为本次请求的 `variant`；触发框右侧显示当前取值（留空显示「跟随 composer」）。
+### 快捷键
 
-设置通过 `Store.global` 保存。未设置或 Model 为 `auto` 时，回退到 `opencode.jsonc` 的 options；显式设置会覆盖。Home / draft 页面没有 composer 模型，因此这一回退尤其重要。
+为避免与宿主冲突，插件**不预设默认快捷键**。可在 **Settings > Shortcuts** 为以下命令 ID 绑定快捷键：
 
-## 配置
+```text
+prompt-optimization.expand
+prompt-optimization.regenerate
+prompt-optimization.restore
+prompt-optimization.previous
+prompt-optimization.next
+prompt-optimization.mode
+prompt-optimization.outline
+prompt-optimization.settings
+```
 
-选项通过插件入口的 `options` 传入：
+### 引用保留、版本与提示
+
+- **引用与命令（`@file`、`/command`）：** 调用模型前会替换成 `[[ref1]]`、`[[ref2]]` 占位符，返回后原样还原为真实 mention 芯片，扩写、撤销与切换版本均不丢失。每个原始引用必须完整保留且不可出现未知编号，否则不写回并弹出提示。
+- **版本栈：** 当前窗口内存中最多保留 5 个版本；手动编辑草稿后将重置版本栈。
+- **安全保护：** 切换会话或修改草稿后，撤销操作不会覆盖你当前的新内容；失败时 toast 会尽量附带服务端 `code` 与 `message`。
+
+### 会话目录 *(实验)*
+
+默认关闭。先在 **Settings > Prompt Optimization** 开启，再运行 **切换会话目录** 或从右侧面板 `+` 菜单选择**会话目录**：
+
+- 按顺序列出当前会话中你发出的消息（去除 markdown 标记并编号）。
+- 点击条目滚动至对应消息，并高亮当前阅读位置。
+- **加载更早**通过消息存储拉取更早分页；**最新**一键返回底部。
+
+---
+
+## 配置与设置
+
+### GUI 设置页
+
+打开 **Settings > Prompt Optimization**（或命令 `prompt-optimization.settings`）。设置通过 `Store.global` 持久化，显式设置会覆盖 `opencode.jsonc` 中的对应选项：
+
+| 设置项 | 说明 |
+|---|---|
+| **Mode** | `concise`（简洁，约 800 字符）或 `full`（充分展开） |
+| **输出语言** | 跟随界面语言（默认）、固定中文/英文，或跟随草稿输入语言 |
+| **Model** | 通过 `catalog` RPC 搜索已连接的供应商/模型，选择 `auto` / `composer`，或直接输入 `provider/model` |
+| **Thinking** | 扩写时的思考强度（`variant`）；留空跟随 composer |
+| **Project context** | 是否读取白名单内的项目信息（`package.json`、规则文件、git 状态） |
+| **Session outline** | 启用实验性右侧会话目录 |
+| **Toolbar animation** | 扩写时播放工具栏图标与输入框流光动效（默认开启） |
+| **支持项目** | 打开 GitHub 仓库主页；首次成功扩写时 toast 也会出现一次「在 GitHub 上 Star」按钮 |
+
+### 插件选项（`opencode.jsonc`）
 
 | 键 | 默认值 | 说明 |
 |---|---|---|
-| `model` | `"auto"` | `auto`、`composer` 或 `"provider/model"` |
-| `mode` | `"concise"` | `concise` / `full` |
-| `maxRounds` | `5` | 每份草稿的总生成次数（含 v1） |
-| `timeoutMs` | `30000` | 超时后中止，输入框保持不变 |
+| `model` | `"auto"` | `"auto"`、`"composer"` 或 `"provider/model"` |
+| `mode` | `"concise"` | `"concise"` 或 `"full"` |
+| `maxRounds` | `5` | 每份草稿保留的最大生成版本数（含 v1） |
+| `timeoutMs` | `30000` | 超时后中止并保持输入框原样 |
 | `maxGrowth` | `5` | 输出超过 `原文 × maxGrowth` **且** 大于 2000 字符时拒绝 |
-| `minChars` | `10` | 少于该长度直接跳过（按整份草稿计，含引用） |
-| `maxPromptChars` | `6000` | 超过该长度直接跳过 |
-| `skipPatterns` | 内置 | 正则字符串数组；会替换内置列表 |
-| `projectContext` | `true` | 是否读取项目信息 |
-| `projectContextBudget` | `2048` | 注入上下文的字符预算 |
-| `draftFallback` | `true` | 是否启用 Home / 新会话草稿的 DOM 回退 |
-| `prompts` | 内置 | glob → prompt 映射；包含 `*gpt*` 与 `*claude*` |
+| `minChars` | `10` | 少于该长度时跳过（按整份草稿计，含引用） |
+| `maxPromptChars` | `6000` | 超过该长度时跳过 |
+| `skipPatterns` | 内置 | 正则字符串数组；会替换内置跳过列表 |
+| `projectContext` | `true` | 是否启用白名单项目上下文注入 |
+| `projectContextBudget` | `2048` | 注入项目上下文的字符预算 |
+| `draftFallback` | `true` | 是否在 Home / 未挂载草稿页启用 DOM 回退适配器 |
+| `prompts` | 内置 | glob → 提示词模板映射（内置 `*gpt*` 与 `*claude*`） |
 
-### 模型选择
+<details>
+<summary>查看模型选择与项目感知白名单详情</summary>
 
-- `composer` 使用 composer 当前选中的模型。
-- `auto` 依次尝试 composer 模型、会话模型、服务器默认模型，最后回退到便宜的 chat 模型。
-- 显式 `provider/model` 原样使用。
-- 设置页选择器把 `provider/model`、`auto`、`composer` 或留空写回同一个字段。
-- 选择器工具条右侧的「思考强度」列出该模型的 variants（来自其 `reasoningEffort` 设置）。留空跟随 composer，选中值作为请求的 `variant`；触发框显示当前取值。
-- 如果 `auto` 回退到免费模型且该模型触发用量限制，请改为 `composer` 或显式付费模型。
-- composer 模型会从 `{ providerID, modelID }` 映射到生成 API 的 `{ providerID, id }`。
+#### 模型选择
+- `composer`：使用当前 composer 选中的模型。
+- `auto`：依次尝试 composer 模型 → 会话模型 → 服务器默认模型 → 轻量 chat 模型（若回退到触发用量限制的免费模型，请改为 `composer` 或显式付费模型）。
+- 显式 `provider/model`：按指定模型直接调用。
+- **Thinking** 选择器列出所选模型的 `reasoningEffort` 变体，选中值会作为请求的 `variant` 传递。
 
-### 项目感知
-
-只读取以下来源：
-
+#### 项目感知白名单
+仅读取以下来源（按目录缓存 5 分钟，受 `projectContextBudget` 限制）：
 - `package.json`（名称、描述、依赖名）
 - `AGENTS.md`、`CLAUDE.md`、`GEMINI.md`、`.cursorrules`、`.windsurfrules`、`CONVENTIONS.md`、`.github/copilot-instructions.md`
-- 当前分支与被改动文件名（过滤 `node_modules/`）
+- 当前 git 分支与变更文件名（已过滤 `node_modules/`）
 
-目录优先取已挂载会话，其次取 Desktop 窗口给出的目录，最后取插件实例所在位置。结果按目录缓存 5 分钟，并受 `projectContextBudget` 限制。
+</details>
+
+---
+
+## 隐私与限制
+
+### 隐私与安全
+
+- 草稿**仅**发送给你在 OpenCode 中连接的模型供应商。
+- 不持久化草稿、密钥或凭据，也不占用会话上下文窗口。
+- 项目感知绝不读取 `.env`、`.pem`、`credentials*` 或业务源码文件。
+- 无任何遥测（telemetry），无维护者运营的中转代理。详见 [SECURITY.md](../SECURITY.md)。
+
+### 原理与已知限制
+
+- **实验性 API：** Desktop GUI 插件 API 仍为 experimental，请将 `@opencode/plugin` 锁定在当前 Desktop 版本（`2.2.5`）；暂无终端 TUI 实现。
+- **DOM 注入与回退：** OpenCode Desktop 暂无官方 composer 工具栏插槽，扩写按钮通过定位 `[data-slot="composer-actions"]` 内的 `[data-action="composer-submit"]` 插入其左侧，并由 `MutationObserver` 维护挂载；在无已挂载会话的 Home / 新草稿页，会通过底部输入框 DOM 适配器读写草稿（可通过 `draftFallback: false` 关闭）。
+- **Mention 保留：** `composer.setText()` 会把 `@` 芯片压平成纯文本，因此插件直接更新 `[data-component="composer-editor"]` 节点以保留 mention 芯片（未找到编辑器时才回退 `setText()`）。
+- **会话目录：** 依赖未公开的时间线属性（`data-message-id`、`message-<id>`），目标未加载时提示用户而非猜测滚动位置。
+- **Thinking 选择器：** 仅在设置页选中显式模型后显示（`auto` / `composer` / 留空统一跟随 composer）。
+
+---
+
+## 相关文档
+
+| 文档 | 说明 |
+|---|---|
+| [CHANGELOG.md](../CHANGELOG.md) | 版本发布记录与各版本变更详情 |
+| [docs/EVAL.md](EVAL.md) | 扩写质量评估标准、10 组测试草稿与 A/B 测试指南 |
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | 本地开发流程、架构边界与 PR 提交规范 |
+| [SECURITY.md](../SECURITY.md) | 安全边界说明与漏洞报告方式 |
+| [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | 社区行为准则 |
+| [LICENSE](../LICENSE) | MIT 开源协议与上游版权声明 |
+
+---
+
+## 开发与贡献
+
+```bash
+npm ci               # 安装依赖并构建 dist/
+npm run verify       # 一键运行类型检查 + 单元测试 + 构建 + GUI 冒烟测试
+```
+
+<details>
+<summary>查看分步脚本与项目目录结构</summary>
+
+```bash
+npm run typecheck    # TypeScript 类型检查
+npm test             # Vitest 单元测试（Node 环境）
+npm run build        # 构建服务端 (tsc) 与 GUI bundle (vite)
+npm run smoke:gui    # 使用桩模块运行 GUI 冒烟测试
+```
+
+```text
+src/
+├── index.ts              服务端入口与 RPC 注册
+├── rpc.ts                共享 RPC 契约
+├── gui.tsx               Desktop GUI 入口
+├── gui/
+│   ├── commands.ts       命令面板与斜杠命令
+│   ├── controller.ts     扩写、重生成、撤销与版本栈
+│   ├── draft.ts          Home / 草稿页 DOM 回退适配器
+│   ├── failure.ts        RPC 错误格式化
+│   ├── toolbar.ts        composer 工具栏按钮（DOM 注入）
+│   ├── settings.tsx      设置页与模型选择器
+│   ├── catalog.ts        供应商目录辅助函数
+│   ├── outline.tsx       会话目录面板
+│   └── state.ts          单会话版本状态
+├── optimizer.ts          跳过规则、引用掩码与校验
+├── prompts.ts            默认及模型家族提示词模板
+├── model.ts              模型选择逻辑
+├── project-context.ts    白名单上下文读取与预算控制
+└── config.ts             配置项解析
+```
+
+GitHub Actions CI 在 Windows 与 Ubuntu（Node 20.19 与 22.12）上自动执行 `npm ci`、`npm run verify` 与 `npm pack --dry-run`。
+
+</details>
+
+欢迎参与贡献！提交 PR 前请先阅读 [CONTRIBUTING.md](../CONTRIBUTING.md) 与[行为准则](../CODE_OF_CONDUCT.md)。
+
+---
 
 ## 常见问题
 
-**会发送消息吗？**  
-不会。插件只读写 composer，发送由你按 Enter 完成。
+- **支持终端 TUI 吗？**  
+  不支持。本插件基于 OpenCode Desktop GUI composer API，仅适用于 OpenCode Desktop。
+- **扩写后会自动发送消息吗？**  
+  不会。插件只负责将扩写结果写回 composer，是否按 `Enter` 发送完全由你决定。
+- **支持 `@` 文件引用吗？**  
+  支持。调用模型前引用会被掩码，返回后还原为可点击的 mention 芯片，撤销或切换版本同样保留；普通邮箱地址不会被误判。
+- **扩写失败或超时会修改原草稿吗？**  
+  不会。输入框内容保持原样，toast 会尽量展示服务端返回的 `code` 与 `message`。
+- **为什么没有默认快捷键？**  
+  为避免与宿主或个人键位冲突，你可以在 **Settings > Shortcuts** 自行绑定。
+- **插件收费吗？**  
+  本插件基于 MIT 协议完全免费开源，你只需使用自己在 OpenCode 中连接的模型供应商（BYOK）。
 
-**支持 TUI 吗？**  
-不支持，只支持 OpenCode Desktop。
+---
 
-**为什么按钮是插进 composer 而不是用官方插槽？**  
-Desktop GUI API 没有 composer 工具栏插槽。插件在 composer DOM 里按 `[data-slot=composer-actions]` 内的 `[data-action=composer-submit]` 找到发送按钮，把图标按钮插到它左边，宿主重渲染后会重新挂载；宿主结构变化时按钮会暂时不显示。Home / draft 没有官方 composer API，读写草稿仍走 DOM 适配器，属于 best-effort。
+## 开源协议
 
-**支持 `@` 文件引用吗？**  
-支持。引用在调用模型前会被替换成占位符，返回后还原成真正的 mention 芯片（句首、句中、句尾都可以），只改写引用之外的正文。普通邮箱地址不会被误判。
-
-**失败会改输入框吗？**  
-不会。失败时原文不变，toast 会尽量显示服务端 code/message。
-
-**会保存我的提示词吗？**  
-不会。版本栈只在当前窗口内存中。
-
-## 隐私
-
-- 草稿只发送给你在 OpenCode 中连接的 provider
-- 不经过维护者运营的代理
-- 不读取 `.env`、`.pem`、`credentials*` 或源码文件
-- 项目感知只读取白名单文件，并限制字符预算
-- 无 telemetry
-
-## 限制
-
-- GUI 插件 API 仍是 experimental
-- Home / draft 的 DOM 回退不是官方 API
-- `setText()` 会把 `@` mention chip 压平成纯文本；因此插件直接改写 `[data-component="composer-editor"]` 以保留 mention 节点（每个 mention 芯片在优化、撤销和版本切换后都保留），找不到该编辑器时才回退 `setText`
-- 思考强度选择器只在选定显式模型后出现：设置页在 settings 路由读不到 composer 的模型，因此 `auto` / `composer` / 留空一律表示「跟随 composer」
-- 没有 TUI 实现
-- 会话目录依赖未公开的 `data-message-id` / `message-<id>`；未渲染的消息会通过短暂滚动时间线定位；比已加载历史更早的消息需要先「加载更早」
-- 慢模型可能超过 `timeoutMs`
-
-## 开发
-
-```bash
-npm ci
-npm run typecheck
-npm test
-npm run build
-npm run smoke:gui
-npm run verify       # typecheck + tests + build + GUI smoke
-```
-
-`src/index.ts` 是服务端，`src/gui.tsx` 是 Desktop GUI bundle，`src/rpc.ts` 是共享契约。
-
-`scripts/smoke-gui.cjs` 用桩模块加载构建后的 GUI bundle，覆盖 expand、regenerate、undo、设置页、工具栏与样式注册、会话目录面板。
-
-仓库包含 GitHub Actions 工作流：在 Windows 与 Ubuntu、Node 20.19 与 22.12 下执行 `npm ci`、`npm run verify`、`npm pack --dry-run`。
-
-## License
-
-MIT
+[MIT](../LICENSE)
 
 本项目是 [opencode-prompt-expand](https://github.com/ConnorYyy/opencode-prompt-expand)（作者 ConnorYyy）的修改衍生版本，依 MIT License 使用，原始版权声明保留在 [LICENSE](../LICENSE) 中。

@@ -2,235 +2,105 @@
 
 # opencode-prompt-optimization
 
-**One click in the composer turns a rough draft into a structured, verifiable prompt — scope, requirements and acceptance checks spelled out, `@` mentions kept, on your own model.**
+**One click in the composer turns a rough draft into a structured, verifiable prompt — scope, requirements, and acceptance checks spelled out, `@` mentions kept, on your own model.**
 
-[![CI](https://github.com/rwjxrj/opencode-prompt-optimization/actions/workflows/ci.yml/badge.svg)](https://github.com/rwjxrj/opencode-prompt-optimization/actions/runs)
+[![CI](https://github.com/rwjxrj/opencode-prompt-optimization/actions/workflows/ci.yml/badge.svg)](https://github.com/rwjxrj/opencode-prompt-optimization/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/opencode-prompt-optimization?color=cb3837)](https://www.npmjs.com/package/opencode-prompt-optimization)
+[![OpenCode Desktop](https://img.shields.io/badge/OpenCode_Desktop-2.2.5-8b5cf6)](https://opencode.ai)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![OpenCode Desktop](https://img.shields.io/badge/OpenCode_Desktop-2.2.5-8b5cf6)
 
 [English](README.md) · [简体中文](docs/README.zh-CN.md)
 
-![One-click expand in the composer](https://github.com/rwjxrj/opencode-prompt-optimization/releases/download/v0.3.2/demo-zh.gif)
+[Quick Start](#quick-start) · [Features](#features) · [Screenshots](#screenshots) · [Configuration](#configuration) · [Documentation](#documentation) · [FAQ](#faq)
 
 ![opencode-prompt-optimization featured banner](assets/featured.png)
 
+![One-click prompt expansion in the OpenCode Desktop composer](https://github.com/rwjxrj/opencode-prompt-optimization/releases/download/v0.3.2/demo-zh.gif)
+
+*Demo: Clicking the expand button left of Send turns a one-line Chinese draft into a structured prompt—showing the animated gradient ring and composer border while your model works, then writing the result back in place with a green check.*
+
 </div>
 
-The plugin is a small OpenCode Desktop extension: it puts one button in the composer, reads the draft, asks your own connected model to expand it into goals, scope, requirements, deliverables and acceptance checks, then writes the result back in place. Your `@` mentions stay real chips, the last five versions stay undoable, and Enter is still yours to press. It never sends a message, never writes session history, and never proxies model credentials.
+---
 
-**Status:** experimental, published to npm as `opencode-prompt-optimization@0.3.2`. The OpenCode Desktop GUI plugin API is still marked experimental upstream; pin the OpenCode version you test against.
+## Overview
 
-**Who it is for:** OpenCode Desktop users who write natural-language prompts and want a more structured first draft without leaving the composer. It is not a TUI plugin and it does not send messages for you.
+**opencode-prompt-optimization** is a lightweight OpenCode Desktop GUI plugin. It adds an expand button to the composer toolbar, reads your draft, asks your connected model to structure it into goals, scope, constraints, deliverables, and acceptance checks, and writes the result back in place.
+
+- **Designed for:** OpenCode Desktop users who write natural-language prompts and want a structured first draft without leaving the composer.
+- **You stay in control:** `@` mentions stay real chips, up to 5 versions remain undoable in memory, and **you** press Enter to send.
+- **Zero side effects:** Never sends messages automatically, never writes session history, and never proxies model credentials.
+- **Status:** Experimental (`opencode-prompt-optimization@0.3.2` on npm). The OpenCode Desktop GUI plugin API is marked experimental upstream; pin the OpenCode version you test against.
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- **OpenCode Desktop 2.2.5** (the version this release is built and tested against; terminal TUI is not supported)
+- A provider and model connected in OpenCode (uses your own account / BYOK)
+- **Node.js `^20.19.0 || >=22.12.0`** and npm (only required when building from source)
+
+### 3-Step Setup
+
+1. **Install the plugin**
+
+   ```bash
+   opencode plugin add opencode-prompt-optimization
+   ```
+
+2. **Reload OpenCode Desktop**
+
+   Restart or reload the Desktop window (the GUI bundle loads at window startup). Verify that the expand icon appears to the left of the Send button.
+
+3. **Expand your first prompt**
+
+   Type a rough draft in the composer (for example, `Build a data dashboard with filters and export`), click the expand icon (or run `/expand <text>` / **Expand prompt** from the command palette), review or edit the structured output, and press `Enter` yourself.
+
+> For manual `opencode.jsonc` configuration, direct `npm install`, or building from source, see [Installation](#installation).
+
+---
+
+## Features
+
+| Area | Capabilities |
+|---|---|
+| **Prompt Expansion** | Expands vague drafts into structured **Goal, Scope, Context, Requirements, Deliverables, and Acceptance** sections; supports **Concise** (~800 chars) and **Full** modes. |
+| **In-Place Editing** | Writes the expanded prompt directly back into the composer for review; keeps up to **5 versions** in memory with **Undo** and **Regenerate** toast actions. |
+| **Reference Preservation** | Masks `@file` mentions, attached references, and leading `/command` tokens as `[[refN]]` before calling the model, then restores them as real clickable chips. |
+| **Visual Feedback** | Toolbar button displays a rotating gradient ring and animated composer border while expanding, flipping to a green checkmark on completion. |
+| **Model & Thinking** | Pick a specific `provider/model` and reasoning effort (`Thinking`) in Settings, or leave empty to follow the composer; supports `*gpt*` and `*claude*` prompt families. |
+| **Project Context** | Optionally reads a strict whitelist (`package.json`, rule files, current git branch/changed files) to ground expansions in real project facts. |
+| **Bilingual & Output Language** | Ships English and Simplified Chinese UI; output language defaults to the app locale and can be pinned to English, Chinese, or input language. |
+| **Session Outline *(Experimental)*** | Optional right-hand panel listing your messages in the current session with click-to-scroll, active highlight, **Load earlier**, and **Latest** controls. |
+
+---
 
 ## Screenshots
 
-| Composer, idle | Composer, expanding |
+| Composer (Idle) | Composer (Expanding) |
 |---|---|
-| ![composer with the expand button left of send](assets/screenshots/composer-idle.png) | ![gradient composer border while the model works](assets/screenshots/composer-loading.png) |
+| ![Composer with the expand button left of Send](assets/screenshots/composer-idle.png) | ![Gradient composer border while the model works](assets/screenshots/composer-loading.png) |
 
-The button sits left of the send button. The draft above is the one expanded in [Example output](#example-output).
+*The expand button sits to the left of Send. While the model works, both the icon ring and composer border animate (see the [Demo GIF](#opencode-prompt-optimization) above for the full flow).*
 
 ![Prompt Optimization settings page](assets/screenshots/settings-en.png)
 
-## What it does
+*Settings page (`Settings > Prompt Optimization`) with mode, output language, model picker, thinking effort, project context, session outline, and animation toggles.*
 
-- Turns vague requests into prompts with scope, constraints, output format, and acceptance criteria.
-- Writes the result back into the composer so you can edit it before sending.
-- Keeps up to five generated versions in memory for the current window.
-- Adds toast actions for **Undo** and **Regenerate**.
-- One click in the composer toolbar: the icon shows a gradient ring while the model works, flips to a green check when the rewrite lands, and the composer border animates too.
-- Picks the model and reasoning effort in Settings; leaving them empty follows the composer. Keeps `@` mentions and a leading `/command` intact as real chips.
-- Can read a small, whitelisted set of project facts to make the expansion more specific.
-- Supports a concise mode (~800 characters) and a full-expansion mode.
-- Ships English and Simplified Chinese UI text.
-- Writes the optimized prompt in the app's language by default (Chinese or English); you can pin Chinese or English, or follow the draft's input language.
-- Ships an optional **session outline** panel that lists your messages on the right and scrolls to one when clicked.
+---
 
-It does not:
+## Example Output
 
-- send the prompt
-- modify session history
-- read `.env`, keys, or source files
-- call any server other than your own model provider
-
-## Requirements
-
-- OpenCode Desktop **2.2.5** (the version this release was built and tested against)
-- Node.js **^20.19.0 or >=22.12.0** and npm, if you build from source
-- A provider/model connected in OpenCode. The plugin uses your own provider account (BYOK).
-
-The TUI is not supported. The GUI composer API used here is only available in OpenCode Desktop.
-
-## Install
-
-Add the plugin to the **global** OpenCode config; Desktop reads GUI plugins only from the global file:
-
-- macOS / Linux: `~/.config/opencode/opencode.jsonc`
-- Windows: `C:\Users\<you>\.config\opencode\opencode.jsonc`
-
-### From npm (recommended)
-
-```bash
-opencode plugin add opencode-prompt-optimization
-```
-
-To pin the version, append it: `opencode plugin add opencode-prompt-optimization@0.2.0`. A bare name stays on the version it installed; `opencode plugin update` moves it to the latest release.
-
-Or configure it by hand:
-
-```jsonc
-{
-  "shell": "powershell",
-  "plugins": [
-    {
-      "package": "opencode-prompt-optimization",
-      "options": {
-        "mode": "concise",
-        "model": "auto",
-        "projectContext": true,
-        "timeoutMs": 30000
-      }
-    }
-  ]
-}
-```
-
-Without options, the bare string form is enough:
-
-```jsonc
-{
-  "plugins": ["opencode-prompt-optimization"]
-}
-```
-
-### With npm directly
-
-`opencode plugin add` installs the package with npm for you. If you manage the install yourself:
-
-```bash
-npm install opencode-prompt-optimization@0.2.0
-```
-
-Then list the installed directory by absolute path, because OpenCode does not scan `node_modules` on its own:
-
-```jsonc
-{
-  "plugins": [
-    {
-      "package": "/absolute/path/to/node_modules/opencode-prompt-optimization",
-      "options": { "mode": "concise" }
-    }
-  ]
-}
-```
-
-### From source
-
-```bash
-git clone https://github.com/rwjxrj/opencode-prompt-optimization.git
-cd opencode-prompt-optimization
-npm ci
-```
-
-`npm ci` runs the `prepare` script, which builds `dist/`. You can also run `npm run build` explicitly.
-
-The build produces:
-
-```text
-dist/index.js              server part
-dist/rpc.js                RPC contract
-dist/gui-experimental.cjs  Desktop GUI bundle
-```
-
-Point the global config at the checkout:
-
-```jsonc
-{
-  "shell": "powershell",
-  "plugins": [
-    {
-      "package": "/absolute/path/to/opencode-prompt-optimization",
-      "options": {
-        "mode": "concise",
-        "model": "auto",
-        "projectContext": true,
-        "timeoutMs": 30000
-      }
-    }
-  ]
-}
-```
-
-On Windows, use forward slashes or escaped backslashes in the path, for example:
-
-```jsonc
-"package": "D:/path/to/opencode-prompt-optimization"
-```
-
-### Reload and confirm
-
-Reload the Desktop window or restart OpenCode Desktop. The GUI bundle is loaded at window start; reloading only the server is not enough after a first install.
-
-- **Settings > Extensions > Plugins** shows `prompt-optimization` as enabled.
-- The command palette has **Expand prompt**.
-- Every composer shows the expand icon button left of the send button; hover it for **Optimize prompt**.
-
-## Usage
-
-1. Write a draft in the composer, for example:
-   `帮我做一个数据看板，包含筛选和导出`
-2. Click the icon left of the send button, run **Expand prompt** from the command palette, or type `/expand <text>`.
-3. The composer shows a moving gradient border while the model works; on success the icon turns into a green check, the border flashes green once, and both settle back to idle after about 1.5 s.
-4. Review or edit the result, then press Enter yourself.
-
-### References and commands
-
-`@file` mentions, attached references and a leading `/command` are masked as `[[ref1]]`, `[[ref2]]` before the model call and restored verbatim afterwards, so only your prose is rewritten. Mentions stay real chips after expansion, undo and version switches, wherever they sit in the sentence. A placeholder may be reused when the rewrite refers to the same file again, but every reference must survive and no new one may appear; otherwise nothing is written and the toast says so.
-
-### Entry points
-
-| Entry | How |
-|---|---|
-| Toolbar icon | Click the icon left of the composer's send button (hover shows **Optimize prompt**) |
-| Command palette | Search `Expand prompt` |
-| Slash command | `/expand <text>` |
-| Regenerate | Toast action, or command palette **Regenerate prompt** |
-| Restore original | Toast **Undo**, or command palette **Restore original prompt** |
-| Previous / next version | Command palette **Previous expanded version** / **Next expanded version** |
-| Toggle mode | Command palette **Toggle expansion mode** |
-| Session outline | Command palette **Toggle session outline**, or the side panel `+` menu |
-| Settings | Command palette **Prompt Optimization settings** |
-
-There are **no default keyboard shortcuts**. Commands are registered in **Settings > Shortcuts**; assign your own:
-
-```text
-prompt-optimization.expand
-prompt-optimization.regenerate
-prompt-optimization.restore
-prompt-optimization.previous
-prompt-optimization.next
-prompt-optimization.mode
-prompt-optimization.outline
-prompt-optimization.settings
-```
-
-### Versions
-
-- Up to 5 generated versions per draft, in memory for the current window.
-- Editing the draft resets the version stack; the next expansion starts from the edited text.
-- Toast actions are guarded: if you switched sessions or edited the text, Undo will not overwrite your changes.
-- The failure toast includes the server `code` and `message` when available, so timeout, model, and validation failures are distinguishable.
-
-## Example output
-
-Draft, typed as-is:
+**Draft (typed as-is):**
 
 > 帮我做一个数据看板，包含筛选和导出
 
-With **Project context** on, one run (concise mode) returned this:
+With **Project context** enabled, one run in **Concise** mode produced:
 
 <details>
-<summary>Expanded prompt</summary>
+<summary>View expanded prompt</summary>
 
 ```markdown
 ## 目标
@@ -266,210 +136,306 @@ With **Project context** on, one run (concise mode) returned this:
 
 </details>
 
-The draft named one feature. The result states the goal, what is in and out of
-scope, the project facts that matter (existing dependencies, the
-code-review-graph preference), numbered requirements, deliverables, and
-acceptance checks you can verify yourself. `未验证` is requirement 6 in action:
-the model flags a third-party API it has not checked instead of inventing one.
+Notice how the single-sentence draft was enriched with explicit in/out scope, real repository facts (existing dependencies and tooling rules), numbered requirements, deliverables, and verifiable acceptance checks—flagging unverified APIs (`未验证`) instead of inventing them.
 
-## How the button is mounted
+---
 
-The Desktop GUI API has no composer-toolbar slot, so the expand icon button is a **best-effort DOM injection**: it finds the composer's submit button (`[data-action=composer-submit]` inside `[data-slot=composer-actions]`), inserts itself directly left of it, and re-mounts when the host re-renders.
+## Installation
 
-On Home and on a draft session `ctx.screen.current()?.composer` and `Sessions.current()` are `undefined`, so reading and writing the draft uses a second **DOM adapter**:
+Add the plugin to your **global** OpenCode configuration (Desktop loads GUI plugins only from the global config):
 
-- it finds the bottom-most visible `textarea`, text input, or contenteditable;
-- it reads and writes that element directly;
-- it only runs when there is no mounted session;
-- it is hidden on Settings and other plugin pages.
+- **macOS / Linux:** `~/.config/opencode/opencode.jsonc`
+- **Windows:** `C:\Users\<you>\.config\opencode\opencode.jsonc`
 
-Impact and limits:
+### From npm (Recommended)
 
-- Neither part is an official OpenCode API and both may break if the Desktop composer DOM changes.
-- It may fail on a complex rich-text composer or if the editor changes during the model call.
-- Mentions survive expansion there too when the editor uses the host composer; a plain `<textarea>`/`<input>` fallback writes `@path` text instead.
-- The draft has no composer model, so the model comes from the server default or your configured model.
-- Disable the draft adapter with `draftFallback: false` if you only want to expand in mounted sessions.
+```bash
+opencode plugin add opencode-prompt-optimization
+```
 
-## Session outline (experimental)
+To pin a specific version, append it (for example, `opencode plugin add opencode-prompt-optimization@0.3.2`). A bare name stays on the installed version; `opencode plugin update` upgrades to the latest release.
 
-Off by default. Turn it on in **Settings > Prompt Optimization**, then run **Toggle session outline** or pick **Session outline** from the side panel's `+` menu.
+Or configure `opencode.jsonc` manually:
 
-- Lists your own messages for the current session, numbered, with markdown markers stripped.
-- Clicking an entry scrolls the timeline to that message and highlights the entry that follows the reading position.
-- **Load earlier** pulls older pages through the official message store when a message is not rendered yet.
-- **Latest** returns to the bottom of the timeline.
+```jsonc
+{
+  "plugins": ["opencode-prompt-optimization"]
+}
+```
 
-It also depends on host internals: the timeline exposes `data-message-id` rows and `message-<id>` anchors, but neither is a documented plugin API. The plugin degrades to a "message not loaded" toast instead of guessing a scroll position. Expect to re-check it after an OpenCode upgrade.
+With custom options:
 
-## Settings
+```jsonc
+{
+  "shell": "powershell",
+  "plugins": [
+    {
+      "package": "opencode-prompt-optimization",
+      "options": {
+        "mode": "concise",
+        "model": "auto",
+        "projectContext": true,
+        "timeoutMs": 30000
+      }
+    }
+  ]
+}
+```
 
-Open **Settings > Prompt Optimization**, or run **Prompt Optimization settings** from the command palette (command `prompt-optimization.settings`).
+### With npm Directly
 
-| Setting | Description |
+If you manage packages yourself, install via npm and point `opencode.jsonc` to the absolute directory (OpenCode does not scan `node_modules` automatically):
+
+```bash
+npm install opencode-prompt-optimization@0.3.2
+```
+
+```jsonc
+{
+  "plugins": [
+    {
+      "package": "/absolute/path/to/node_modules/opencode-prompt-optimization",
+      "options": { "mode": "concise" }
+    }
+  ]
+}
+```
+
+### From Source
+
+```bash
+git clone https://github.com/rwjxrj/opencode-prompt-optimization.git
+cd opencode-prompt-optimization
+npm ci
+```
+
+`npm ci` runs `prepare`, building `dist/` (`dist/index.js` server, `dist/rpc.js` RPC contract, `dist/gui-experimental.cjs` Desktop GUI bundle). Point your global config at the local directory (on Windows, use forward slashes like `"D:/path/to/opencode-prompt-optimization"`):
+
+```jsonc
+{
+  "shell": "powershell",
+  "plugins": [
+    {
+      "package": "/absolute/path/to/opencode-prompt-optimization",
+      "options": {
+        "mode": "concise",
+        "model": "auto",
+        "projectContext": true,
+        "timeoutMs": 30000
+      }
+    }
+  ]
+}
+```
+
+### Reload and Confirm
+
+Reload the Desktop window or restart OpenCode Desktop, then verify:
+
+- **Settings > Extensions > Plugins** lists `prompt-optimization` as enabled.
+- Command palette includes **Expand prompt**.
+- Every composer shows the expand icon left of Send (hover for **Optimize prompt**).
+
+---
+
+## Usage
+
+### Entry Points
+
+| Entry | How |
 |---|---|
-| Mode | `concise` (~800 chars) or `full` |
-| Output language | Follow the app locale (default), pin Chinese or English, or follow the draft's input language |
-| Model | Full-width picker: search a connected provider/model, or type `provider/model` and use it directly |
-| Thinking | Reasoning effort for expansions; empty follows the composer's variant |
-| Project context | Read `package.json`, rule files, and git status |
-| Session outline | Experimental right-side message list with click-to-scroll |
-| Toolbar animation | Animate the icon while a draft is expanded (on by default) |
-| Support the project | Opens the GitHub repository to star it; the first successful expansion also adds a one-time **Star on GitHub** button to the success toast |
+| **Toolbar icon** | Click the icon left of Send (hover shows **Optimize prompt**) |
+| **Command palette** | Search `Expand prompt` |
+| **Slash command** | Type `/expand <text>` |
+| **Regenerate** | Toast action, or command palette **Regenerate prompt** |
+| **Restore original** | Toast **Undo**, or command palette **Restore original prompt** |
+| **Switch versions** | Command palette **Previous expanded version** / **Next expanded version** |
+| **Toggle mode** | Command palette **Toggle expansion mode** |
+| **Session outline** | Command palette **Toggle session outline**, or side panel `+` menu |
+| **Settings** | Command palette **Prompt Optimization settings** |
 
-The model picker loads the provider catalog over the plugin's `catalog` RPC, so the GUI stays on public plugin APIs. Leaving it empty shows a muted placeholder and follows `opencode.jsonc`; `auto` and `composer` are preset pills in the picker.
+### Keyboard Shortcuts
 
-Settings persist through `Store.global`. An unset field, or a model field of `auto`, follows the `options` from `opencode.jsonc`; an explicit setting overrides it. This matters on Home/draft pages, where no composer model is available.
+There are **no default keyboard shortcuts** to avoid host conflicts. Bind any of these command IDs in **Settings > Shortcuts**:
+
+```text
+prompt-optimization.expand
+prompt-optimization.regenerate
+prompt-optimization.restore
+prompt-optimization.previous
+prompt-optimization.next
+prompt-optimization.mode
+prompt-optimization.outline
+prompt-optimization.settings
+```
+
+### References, Versions, and Toasts
+
+- **References (`@file`, `/command`):** Masked as `[[ref1]]`, `[[ref2]]` before the model call and restored verbatim afterwards, keeping `@` mentions as real chips across expansions, undos, and version switches. Every original reference must survive and no unknown placeholder may appear, or the draft is left untouched with a warning toast.
+- **Version stack:** Keeps up to 5 generated versions per draft in memory for the current window. Editing the draft resets the stack.
+- **Guarded actions:** Switching sessions or editing text prevents Undo from overwriting your newer draft. Failure toasts include the server `code` and `message` when available.
+
+### Session Outline *(Experimental)*
+
+Off by default. Enable it in **Settings > Prompt Optimization**, then run **Toggle session outline** or select **Session outline** from the side panel `+` menu:
+
+- Lists your messages in the current session, numbered, with markdown markers stripped.
+- Clicking an entry scrolls to that message and highlights the current reading position.
+- **Load earlier** fetches older pages via the message store; **Latest** jumps to the bottom.
+
+---
 
 ## Configuration
 
-Options are passed through the plugin entry:
+### GUI Settings
+
+Open **Settings > Prompt Optimization** (or command `prompt-optimization.settings`). Settings persist in `Store.global` and override `opencode.jsonc` options when explicitly set:
+
+| Setting | Description |
+|---|---|
+| **Mode** | `concise` (~800 chars) or `full` |
+| **Output language** | Follow app locale (default), pin English or Chinese, or follow the draft's input language |
+| **Model** | Search connected providers/models via the `catalog` RPC, pick `auto` / `composer`, or type `provider/model` |
+| **Thinking** | Reasoning effort (`variant`) for expansions; empty follows the composer |
+| **Project context** | Read whitelisted project facts (`package.json`, rule files, git status) |
+| **Session outline** | Enable the experimental right-side message list |
+| **Toolbar animation** | Animate the toolbar icon and composer border while expanding (on by default) |
+| **Support the project** | Opens the GitHub repository; the first successful expansion also offers a one-time **Star on GitHub** toast action |
+
+### Plugin Options (`opencode.jsonc`)
 
 | Key | Default | Description |
 |---|---|---|
-| `model` | `"auto"` | `auto`, `composer`, or `"provider/model"` |
-| `mode` | `"concise"` | `concise` / `full` |
-| `maxRounds` | `5` | Total generations per draft, including v1 |
-| `timeoutMs` | `30000` | Abort and leave the composer untouched after this long |
+| `model` | `"auto"` | `"auto"`, `"composer"`, or `"provider/model"` |
+| `mode` | `"concise"` | `"concise"` or `"full"` |
+| `maxRounds` | `5` | Max generated versions per draft (including v1) |
+| `timeoutMs` | `30000` | Abort expansion and keep draft untouched after timeout |
 | `maxGrowth` | `5` | Reject output larger than `original × maxGrowth` **and** > 2000 chars |
-| `minChars` | `10` | Below this, skip (the whole draft, references included) |
-| `maxPromptChars` | `6000` | Above this, skip |
-| `skipPatterns` | built-in | Array of regex strings; replaces the built-in list |
-| `projectContext` | `true` | Read project facts |
-| `projectContextBudget` | `2048` | Character budget for injected context |
-| `draftFallback` | `true` | Enable the DOM fallback on Home / new-session drafts |
-| `prompts` | built-in | Map of glob → prompt; `*gpt*` and `*claude*` included |
+| `minChars` | `10` | Skip drafts shorter than this (including references) |
+| `maxPromptChars` | `6000` | Skip drafts longer than this |
+| `skipPatterns` | built-in | Array of regex strings; replaces the built-in skip list |
+| `projectContext` | `true` | Enable whitelisted project context injection |
+| `projectContextBudget` | `2048` | Character budget for injected project context |
+| `draftFallback` | `true` | Enable DOM fallback on Home / unmounted draft pages |
+| `prompts` | built-in | Map of glob → prompt template (includes `*gpt*` and `*claude*`) |
 
-### Model selection
+<details>
+<summary>Model selection &amp; project context details</summary>
 
-- `composer` uses the model currently selected in the composer.
-- `auto` prefers the composer model, then the session model, then the server default, then a cheap chat model.
-- Explicit `provider/model` is used as-is.
-- The settings picker writes `provider/model`, `auto`, `composer`, or empty back into the same field.
-- The Thinking selector in the picker toolbar lists the model's variants (from its `reasoningEffort` settings). Empty follows the composer; a chosen value is sent as the request's `variant`, and the picker trigger shows the current value (`Follow composer` when empty).
+#### Model selection
+- `composer`: Uses the model currently selected in the composer.
+- `auto`: Prefers composer model → session model → server default → cheap chat model. (If `auto` falls back to a rate-limited free model, switch to `composer` or an explicit paid model.)
+- Explicit `provider/model`: Used as-is.
+- The **Thinking** selector lists the picked model's `reasoningEffort` variants and sends the chosen value as `variant`.
 
-If `auto` falls back to a free model and that model has hit its usage limit, set the model to `composer` or an explicit paid model.
-
-The composer model is mapped from `{ providerID, modelID }` to the generation API's `{ providerID, id }`.
-
-### Project context
-
-Only these sources are read:
-
+#### Project context whitelist
+Only these sources are read (cached for 5 minutes per directory, capped at `projectContextBudget`):
 - `package.json` (name, description, dependency names)
 - `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `.windsurfrules`, `CONVENTIONS.md`, `.github/copilot-instructions.md`
-- current branch and changed file names (filtered to exclude `node_modules/`)
+- Current git branch and changed file names (excluding `node_modules/`)
 
-The directory is resolved from the mounted session first, then the directory supplied by the Desktop window, then the plugin instance location. The result is cached for 5 minutes per directory and limited to `projectContextBudget` characters.
+</details>
 
-## Privacy and side effects
+---
 
-- The draft is sent only to the provider you connected in OpenCode.
-- The plugin does not persist drafts, keys, or credentials.
-- It does not send messages, write session history, or occupy the session context window.
-- Project context never reads `.env`, `.pem`, `credentials*`, or source files.
-- The plugin has no telemetry and no maintainer-operated proxy.
+## Privacy & Limitations
 
-## Development
+### Privacy
+
+- Drafts are sent **only** to the model provider you connected in OpenCode.
+- Never persists drafts, keys, or credentials; never occupies your session context window.
+- Never reads `.env`, `.pem`, `credentials*`, or source code files for project context.
+- Zero telemetry and no maintainer-operated proxy. See [SECURITY.md](SECURITY.md) for details.
+
+### Architecture & Limitations
+
+- **Experimental API:** The Desktop GUI plugin API is experimental; pin `@opencode/plugin` to your Desktop version (`2.2.5`). No terminal TUI implementation exists.
+- **Best-effort DOM integration:** OpenCode Desktop has no official composer-toolbar slot, so the expand button is injected left of `[data-action="composer-submit"]` inside `[data-slot="composer-actions"]` and re-mounted via `MutationObserver`. On Home/draft pages without a mounted session, a DOM fallback reads/writes the bottom-most input (disable with `draftFallback: false`).
+- **Mention preservation:** `composer.setText()` flattens `@` chips, so the plugin updates `[data-component="composer-editor"]` directly to preserve mention spans (falling back to `setText()` if not found).
+- **Session outline:** Relies on undocumented timeline attributes (`data-message-id`, `message-<id>`) and degrades to a toast rather than guessing scroll positions.
+- **Thinking selector:** Only appears after picking an explicit model in Settings (`auto` / `composer` / empty always follow the composer).
+
+---
+
+## Documentation
+
+| Document | Description |
+|---|---|
+| [CHANGELOG.md](CHANGELOG.md) | Release history and version-by-version changes |
+| [docs/EVAL.md](docs/EVAL.md) | Prompt expansion evaluation rubric, 10 test drafts, and A/B checks |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Development workflow, module boundaries, and PR guidelines |
+| [SECURITY.md](SECURITY.md) | Security scope and vulnerability reporting |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community standards and enforcement |
+| [LICENSE](LICENSE) | MIT License and upstream attribution |
+
+---
+
+## Development & Contributing
 
 ```bash
-npm ci
-npm run typecheck
-npm test
-npm run build
-npm run smoke:gui
-npm run verify       # typecheck + tests + build + GUI smoke
+npm ci               # Install dependencies & build dist/
+npm run verify       # Run typecheck + vitest + build + GUI smoke test
 ```
 
-`src/index.ts` is the server part, `src/gui.tsx` is the Desktop GUI bundle, and `src/rpc.ts` is the shared contract.
+<details>
+<summary>Individual scripts &amp; repository layout</summary>
 
-`scripts/smoke-gui.cjs` loads the built GUI bundle with stubbed host modules and exercises expand, regenerate, undo, settings, toolbar and style registration, and the session outline panel.
-
-### Project layout
+```bash
+npm run typecheck    # TypeScript check
+npm test             # Vitest unit tests (Node environment)
+npm run build        # Build server (tsc) and GUI bundle (vite)
+npm run smoke:gui    # Run GUI smoke test against stubbed host modules
+```
 
 ```text
 src/
-├── index.ts              server and RPC registration
-├── rpc.ts                RPC contract
+├── index.ts              Server entry and RPC registration
+├── rpc.ts                Shared RPC contract
 ├── gui.tsx               Desktop GUI entry
 ├── gui/
-│   ├── commands.ts       command palette / slash commands
-│   ├── controller.ts     expand, regenerate, undo, versions
-│   ├── draft.ts          DOM fallback for Home / drafts
-│   ├── failure.ts        RPC error detail
-│   ├── toolbar.ts        composer toolbar button (DOM injection)
-│   ├── settings.tsx      settings page
-│   ├── catalog.ts        provider catalog helpers for the picker
-│   ├── outline.ts        session outline panel
-│   └── state.ts          per-session version stack
-├── optimizer.ts          bypass, cleaning, validation
-├── prompts.ts            default and model-family prompts
-├── model.ts              model selection
-├── project-context.ts    whitelist and budget
-└── config.ts             option resolution
+│   ├── commands.ts       Command palette & slash commands
+│   ├── controller.ts     Expand, regenerate, undo, version stack
+│   ├── draft.ts          DOM fallback for Home / draft sessions
+│   ├── failure.ts        RPC error formatting
+│   ├── toolbar.ts        Composer toolbar button (DOM injection)
+│   ├── settings.tsx      Settings page & model picker
+│   ├── catalog.ts        Provider catalog helpers
+│   ├── outline.tsx       Session outline panel
+│   └── state.ts          Per-session version state
+├── optimizer.ts          Bypass rules, reference masking, validation
+├── prompts.ts            Default and model-family prompts
+├── model.ts              Model selection logic
+├── project-context.ts    Whitelisted context reader & budget
+└── config.ts             Option resolution
 ```
 
-### CI
+GitHub Actions CI runs `npm ci`, `npm run verify`, and `npm pack --dry-run` on Windows and Ubuntu with Node 20.19 and 22.12.
 
-The repository includes a GitHub Actions workflow that runs `npm ci`, `npm run verify`, and `npm pack --dry-run` on Windows and Ubuntu with Node 20.19 and 22.12.
+</details>
 
-## Limitations
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before opening a pull request.
 
-- The Desktop GUI plugin API is experimental. Pin `@opencode/plugin` to the OpenCode version you run.
-- The composer toolbar button and the Home/draft fallback are best-effort DOM code, not official APIs.
-- `composer.setText()` replaces text and keeps attachments, but it flattens `@` mention chips into text. The plugin therefore writes the `[data-component="composer-editor"]` DOM directly to keep the mention spans; if that editor is not found it falls back to `setText` and references become plain `@path` text.
-- The Thinking selector appears only after an explicit model is picked: the settings page cannot read the composer's model on the settings route, so `auto` / `composer` / empty always mean "follow the composer".
-- There is no TUI implementation.
-- The session outline depends on undocumented timeline attributes (`data-message-id`, `message-<id>`). Unrendered messages are located by briefly scrolling the virtualised timeline; if the message is older than the loaded history, load earlier pages first.
-- A slow model can exceed `timeoutMs`; raise it if your provider is slow.
+---
 
 ## FAQ
 
-### Is this a TUI plugin?
+- **Is this a TUI plugin?**  
+  No. It uses the OpenCode Desktop GUI composer API; the terminal TUI is not supported.
+- **Does it send the prompt automatically?**  
+  No. It writes the expanded prompt back into the composer and leaves pressing `Enter` to you.
+- **Does it support `@` file mentions?**  
+  Yes. Mentions are masked before the model call and restored as real clickable chips afterwards, including after Undo and version switches. Plain email addresses are not treated as mentions.
+- **What happens if expansion fails or times out?**  
+  Your original draft is left untouched, and a toast displays the server error `code` and `message` when available.
+- **Why are there no default keyboard shortcuts?**  
+  To avoid conflicting with host or user keybindings. Assign your own in **Settings > Shortcuts**.
+- **Is it free?**  
+  Yes, MIT-licensed. You use your own connected OpenCode model provider (BYOK).
 
-No. It uses the OpenCode Desktop GUI composer API. The terminal TUI is not supported.
-
-### Does it send the prompt automatically?
-
-No. The plugin only reads the composer, writes the expanded text back, and leaves Enter to you. It does not create session messages or write conversation history.
-
-### Which model does it use?
-
-By default, `auto` prefers the composer model, then the session model, then the server default, then a cheap chat model. You can also set `composer` or an explicit `provider/model` in settings.
-
-### Why are there no default keyboard shortcuts?
-
-Shortcuts are user-specific and can conflict with host bindings. The commands are registered in **Settings > Shortcuts**; assign the ones you want.
-
-### Why is the button injected into the composer instead of using a plugin slot?
-
-The Desktop GUI API has no slot inside the composer toolbar. The plugin finds the send button in the composer DOM and inserts an icon button before it. If the host markup changes, the button stays hidden until a composer is matched again.
-
-### Does it support `@` file mentions?
-
-Yes. Mentions are masked before the model call and restored as real chips afterwards, wherever they sit in the sentence, including after undo and version switches. Plain email addresses are not treated as mentions.
-
-### Does it store my prompts?
-
-No. Drafts are not persisted by the plugin. The version stack is in memory for the current window only.
-
-### What happens when expansion fails?
-
-The original composer text is left unchanged. The toast includes the server `code` and `message` when available, such as timeout, model, or validation failure.
-
-### Is it free?
-
-The plugin is MIT-licensed. You pay your own model provider for generation; there is no maintainer-operated proxy or telemetry.
-
-### How is it different from a generic prompt optimizer?
-
-It works inside the OpenCode Desktop composer, writes back in place, keeps a small version stack, and can use the model you already selected. It does not require copying prompts into another chat window.
+---
 
 ## License
 
-MIT
+[MIT](LICENSE)
 
-This project is a modified derivative of
-[opencode-prompt-expand](https://github.com/ConnorYyy/opencode-prompt-expand)
-by ConnorYyy, used under the MIT License. The original copyright notice is
-retained in [LICENSE](LICENSE).
+This project is a modified derivative of [opencode-prompt-expand](https://github.com/ConnorYyy/opencode-prompt-expand) by ConnorYyy, used under the MIT License. The original copyright notice is retained in [LICENSE](LICENSE).

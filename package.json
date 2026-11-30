@@ -1,6 +1,6 @@
 {
   "name": "opencode-prompt-optimization",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Optimize and expand rough prompts into structured, model-ready prompts inside the OpenCode Desktop composer.",
   "type": "module",
   "license": "MIT",
