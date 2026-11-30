@@ -6,6 +6,7 @@ type Request = { round: number; text: string; variant?: string }
 type Args = Parameters<typeof createController>
 
 function setup(reply: (input: Request) => unknown, initial: string = TEXT) {
+  let sessionID: string | undefined = "ses_test"
   let composerText = initial
   const rpcInputs: Request[] = []
   const prefs = { mode: "concise", model: "auto", projectContext: false }
@@ -21,7 +22,7 @@ function setup(reply: (input: Request) => unknown, initial: string = TEXT) {
     options: { model: "opencode-go/deepseek-v4.1-flash" },
     t: (key: string) => key,
     toast: { show: () => ({ dismiss: () => {} }) },
-    sessions: { current: () => ({ id: "ses_test", directory: "D:/project" }) },
+    sessions: { current: () => (sessionID ? { id: sessionID, directory: "D:/project" } : undefined) },
     screen: { current: () => ({ composer }) },
     stores: {
       prefs: {
@@ -40,7 +41,7 @@ function setup(reply: (input: Request) => unknown, initial: string = TEXT) {
   }
   const draft = { available: () => false, composer }
   const controller = createController(ctx as unknown as Args[0], draft as unknown as Args[1])
-  return { controller, composer, rpcInputs, text: () => composerText }
+  return { controller, composer, rpcInputs, text: () => composerText, setSession: (id?: string) => { sessionID = id } }
 }
 
 describe("controller.expand outcome", () => {
@@ -77,6 +78,16 @@ describe("controller.expand outcome", () => {
     await expect(run.controller.expand()).resolves.toBe("done")
     expect(run.rpcInputs[0]!.text).toBe("请检查 [[ref1]] 的登录实现是否正确")
     expect(run.text()).toBe("请检查 @src/app.ts 的登录实现是否正确，并补充失败分支")
+  })
+
+  it("does not write into the session routed when the model returns", async () => {
+    const run = setup(() => {
+      run.setSession("ses_other")
+      return { ok: true, text: "EXPANDED" }
+    })
+
+    await expect(run.controller.expand()).resolves.toBe("skipped")
+    expect(run.text()).toBe(TEXT)
   })
 
   it("keeps the draft when the model drops a reference", async () => {

@@ -46,6 +46,7 @@
 - 最多保留 5 个版本，仅在当前窗口内存中
 - 简洁模式（约 800 字符）和充分展开模式
 - 界面提供英文与简体中文文案
+- 优化结果默认跟随界面语言（中文或英文）；也可固定中文/英文，或跟随草稿的输入语言
 - 可读取白名单内的项目信息：`package.json`、规则文件、git 状态
 - 支持 `*gpt*` / `*claude*` 家族指令
 - 可选「会话目录」：右侧面板列出你的消息，点击跳转到对应位置
@@ -271,11 +272,13 @@ prompt-optimization.settings
 | 设置 | 说明 |
 |---|---|
 | Mode | 简洁 / 充分展开 |
+| 输出语言 | 跟随界面语言（默认）、固定中文/英文，或跟随草稿的输入语言 |
 | Model | 通栏选择器：搜索已连接的供应商/模型，或直接输入 `provider/model` 使用 |
 | Thinking | 扩展时的思考强度；留空跟随 composer |
 | Project context | 是否读取项目信息 |
 | Session outline | 实验性右侧消息目录，点击跳转 |
 | Toolbar animation | 扩展草稿时播放图标动效（默认开启） |
+| 支持项目 | 打开 GitHub 仓库去点 Star；首次成功扩展时，「已扩展」toast 里也会出现一次「在 GitHub 上 Star」按钮 |
 
 模型选择器通过插件的 `catalog` RPC 读取供应商目录，GUI 只使用公开插件 API。留空时显示灰色占位并跟随 `opencode.jsonc`；`auto` 与 `composer` 是选择器里的预设胶囊。选择器工具条右侧的「思考强度」列出该模型的 variant（对应供应商的 `reasoningEffort`）：留空跟随 composer，选中值作为本次请求的 `variant`；触发框右侧显示当前取值（留空显示「跟随 composer」）。
 

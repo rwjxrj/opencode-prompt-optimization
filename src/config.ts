@@ -1,6 +1,8 @@
 import { DEFAULT_PROMPTS } from "./prompts.js"
 import type { Mode, PluginOptions } from "./types.js"
 
+export type OutputLanguage = "zh" | "en" | "input"
+
 export type Config = {
   model: string
   mode: Mode
@@ -14,12 +16,14 @@ export type Config = {
   projectContextBudget: number
   draftFallback: boolean
   prompts: Record<string, string>
+  language: OutputLanguage
 }
 
 export type ConfigOverrides = {
   mode?: Mode
   model?: string
   projectContext?: boolean
+  language?: OutputLanguage
 }
 
 export const DEFAULT_SKIP_PATTERNS: RegExp[] = [
@@ -42,6 +46,13 @@ export const DEFAULT_CONFIG: Config = {
   projectContextBudget: 2048,
   draftFallback: true,
   prompts: DEFAULT_PROMPTS,
+  language: "input",
+}
+
+/** "auto" (or unset) follows the app locale: zh* becomes Chinese, everything else English. */
+export function resolveLanguage(pref: string | undefined, locale: string): OutputLanguage {
+  if (pref === "zh" || pref === "en" || pref === "input") return pref
+  return locale.toLowerCase().startsWith("zh") ? "zh" : "en"
 }
 
 function numberOption(value: unknown, fallback: number, min: number): number {
@@ -98,5 +109,9 @@ export function resolveConfig(options: PluginOptions = {}, overrides: ConfigOver
     ),
     draftFallback: booleanOption(options.draftFallback, DEFAULT_CONFIG.draftFallback),
     prompts: mergePrompts(options.prompts),
+    language:
+      overrides.language === "zh" || overrides.language === "en" || overrides.language === "input"
+        ? overrides.language
+        : DEFAULT_CONFIG.language,
   }
 }

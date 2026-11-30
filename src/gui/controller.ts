@@ -1,12 +1,13 @@
 import type { SetupContext } from "@opencode/plugin/gui"
 import { createStore } from "solid-js/store"
-import { resolveConfig } from "../config.js"
+import { resolveConfig, resolveLanguage } from "../config.js"
 import { countChars, documentFromModel, documentFromText, documentText, maskDocument, shouldSkip } from "../optimizer.js"
 import type { DraftDoc } from "../optimizer.js"
 import { PromptOptimization } from "../rpc.js"
 import type { OptimizeResult } from "../types.js"
 import { adoptElements, readEditorDoc, writeDocument } from "./composer-dom.js"
 import type { definition } from "./definition.js"
+import { REPO_URL } from "./definition.js"
 import { DRAFT_KEY, type DraftComposer, type TargetComposer } from "./draft.js"
 import { failureDetail } from "./failure.js"
 import { RunStore } from "./state.js"
@@ -40,6 +41,7 @@ export function createController(ctx: Ctx, draft: DraftComposer): Controller {
       mode: prefs.mode,
       model: storedModel && storedModel !== "auto" ? storedModel : undefined,
       projectContext: prefs.projectContext,
+      language: resolveLanguage(prefs.language, ctx.locale?.locale?.() ?? "en"),
     })
   }
 
@@ -199,6 +201,7 @@ export function createController(ctx: Ctx, draft: DraftComposer): Controller {
         modelPreference: config.model,
         ...(variant ? { variant } : {}),
         projectContext: config.projectContext,
+        language: config.language,
       })) as OptimizeResult
 
       if (!result.ok) {
@@ -222,12 +225,30 @@ export function createController(ctx: Ctx, draft: DraftComposer): Controller {
         return "failed"
       }
 
+      // The screen's composer follows the route, so a write after the user
+      // switched sessions would land in the new one: re-check before writing.
+      const routed = ctx.sessions.current()
+      const switched = current.key === DRAFT_KEY ? routed !== undefined : routed?.id !== current.key
+      if (switched) {
+        info("toast.sessionChanged")
+        return "skipped"
+      }
+
       adoptElements(doc, expanded)
       write(current, expanded)
       store.push(current.key, run.original, expanded)
 
       const before = countChars(documentText(run.original))
       const after = countChars(documentText(expanded))
+      // Ask for a star once, on the first successful expansion, by adding it to
+      // the success toast instead of a second toast. The flag is set when shown,
+      // so dismissing the toast does not bring it back.
+      const askStar = !ctx.stores.prefs.value.star
+      if (askStar) {
+        ctx.stores.prefs.update((draft) => {
+          draft.star = true
+        })
+      }
       ctx.toast.show({
         title: ctx.t("toast.expanded"),
         description: `${before} → ${after} ${ctx.t("toast.chars")}`,
@@ -242,6 +263,14 @@ export function createController(ctx: Ctx, draft: DraftComposer): Controller {
             label: ctx.t("action.regenerate"),
             run: () => void expand(undefined, current.key),
           },
+          ...(askStar
+            ? [
+                {
+                  label: ctx.t("action.star"),
+                  run: () => ctx.system.openExternal(REPO_URL),
+                },
+              ]
+            : []),
         ],
       })
       return "done"

@@ -31,6 +31,7 @@ export const PromptOptimization = Rpc.define({
           modelPreference: { type: "string" },
           variant: { type: "string" },
           projectContext: { type: "boolean" },
+          language: { enum: ["zh", "en", "input"] },
         },
         required: ["text", "mode", "round"],
         additionalProperties: false,

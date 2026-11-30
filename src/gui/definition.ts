@@ -1,6 +1,9 @@
 import { Schema } from "effect"
 import { Plugin, Store } from "@opencode/plugin/gui"
 
+/** The repository page; GitHub has no link that stars directly, so the user clicks Star there. */
+export const REPO_URL = "https://github.com/rwjxrj/opencode-prompt-optimization"
+
 type Prefs = {
   mode?: "concise" | "full"
   model?: string
@@ -8,6 +11,8 @@ type Prefs = {
   projectContext?: boolean
   outline?: boolean
   animate?: boolean
+  star?: boolean
+  language?: "auto" | "zh" | "en" | "input"
 }
 
 const prefsSchema = Schema.Struct({
@@ -17,6 +22,15 @@ const prefsSchema = Schema.Struct({
   projectContext: Schema.optional(Schema.Boolean),
   outline: Schema.optional(Schema.Boolean),
   animate: Schema.optional(Schema.Boolean),
+  star: Schema.optional(Schema.Boolean),
+  language: Schema.optional(
+    Schema.Union([
+      Schema.Literal("auto"),
+      Schema.Literal("zh"),
+      Schema.Literal("en"),
+      Schema.Literal("input"),
+    ]),
+  ),
 }) as unknown as Schema.ConstraintCodec<Prefs, unknown>
 
 export const definition = Plugin.define({
@@ -41,6 +55,7 @@ export const definition = Plugin.define({
       "toast.reference": "Model changed the references, draft not updated",
       "toast.noComposer": "No composer found",
       "toast.noComposerDesc": "Put the cursor in the composer and try again.",
+      "toast.sessionChanged": "Session changed, draft not updated",
       "toast.noModel": "No connected model",
       "toast.noModelDesc": "Connect a provider or choose a model first.",
       "toast.limit": "5-version limit reached",
@@ -51,6 +66,7 @@ export const definition = Plugin.define({
       "toast.modeFull": "Mode: full",
       "action.undo": "Undo",
       "action.regenerate": "Regenerate",
+      "action.star": "Star on GitHub",
       "settings.title": "Prompt Optimization",
       "settings.description": "Configure expansion mode, default model, and project context reading.",
       "settings.shortcut": "Shortcut",
@@ -58,6 +74,12 @@ export const definition = Plugin.define({
       "settings.mode": "Mode",
       "settings.mode.concise": "Concise (~800 chars)",
       "settings.mode.full": "Full expansion",
+      "settings.language": "Output language",
+      "settings.language.help": "Language the optimized prompt is written in. Follow app uses your desktop language.",
+      "settings.language.auto": "Follow app language",
+      "settings.language.zh": "Chinese",
+      "settings.language.en": "English",
+      "settings.language.input": "Follow input",
       "settings.model": "Model",
       "settings.model.help": "auto, composer, or provider/model; empty uses opencode.jsonc",
       "settings.model.builtin": "built-in",
@@ -79,6 +101,8 @@ export const definition = Plugin.define({
       "settings.outline.help": "List your messages in the right side panel and click one to scroll to it. Open it from the side panel's + menu.",
       "settings.animate": "Toolbar animation",
       "settings.animate.help": "Animate the icon while a draft is being expanded.",
+      "settings.star": "Support the project",
+      "settings.star.help": "Star it on GitHub if Prompt Optimization helps you.",
       "outline.title": "Session outline",
       "outline.menu": "Session outline",
       "outline.command": "Toggle session outline",
@@ -120,6 +144,7 @@ export const definition = Plugin.define({
       "toast.reference": "模型改动了引用内容，草稿未更新",
       "toast.noComposer": "未找到输入框",
       "toast.noComposerDesc": "请把光标放进 composer 后重试。",
+      "toast.sessionChanged": "已切换会话，草稿未更新",
       "toast.noModel": "没有可用模型",
       "toast.noModelDesc": "请先连接 provider 或选择一个模型。",
       "toast.limit": "已达 5 版上限",
@@ -130,6 +155,7 @@ export const definition = Plugin.define({
       "toast.modeFull": "模式：充分展开",
       "action.undo": "撤销",
       "action.regenerate": "重生成",
+      "action.star": "在 GitHub 上 Star",
       "settings.title": "提示词优化",
       "settings.description": "配置草稿扩展方式、默认模型及项目上下文读取行为。",
       "settings.shortcut": "快捷键",
@@ -137,6 +163,12 @@ export const definition = Plugin.define({
       "settings.mode": "模式",
       "settings.mode.concise": "简洁（约 800 字符）",
       "settings.mode.full": "充分展开",
+      "settings.language": "输出语言",
+      "settings.language.help": "优化结果使用的语言。跟随界面会按桌面语言自动选择中/英。",
+      "settings.language.auto": "跟随界面语言",
+      "settings.language.zh": "中文",
+      "settings.language.en": "English",
+      "settings.language.input": "跟随输入",
       "settings.model": "模型",
       "settings.model.help": "auto、composer 或 provider/model；留空使用 opencode.jsonc",
       "settings.model.builtin": "内置模式",
@@ -158,6 +190,8 @@ export const definition = Plugin.define({
       "settings.outline.help": "在右侧面板列出你的消息，点击跳转到对应位置。启用后从面板的 + 菜单打开。",
       "settings.animate": "工具栏动画",
       "settings.animate.help": "扩展草稿时播放图标动效。",
+      "settings.star": "支持项目",
+      "settings.star.help": "如果提示词优化对你有帮助，欢迎到 GitHub 点个 Star。",
       "outline.title": "会话目录",
       "outline.menu": "会话目录",
       "outline.command": "切换会话目录",

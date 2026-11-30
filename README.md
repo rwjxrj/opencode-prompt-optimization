@@ -39,6 +39,7 @@ The button sits left of the send button. The draft above is the one expanded in 
 - Can read a small, whitelisted set of project facts to make the expansion more specific.
 - Supports a concise mode (~800 characters) and a full-expansion mode.
 - Ships English and Simplified Chinese UI text.
+- Writes the optimized prompt in the app's language by default (Chinese or English); you can pin Chinese or English, or follow the draft's input language.
 - Ships an optional **session outline** panel that lists your messages on the right and scrolls to one when clicked.
 
 It does not:
@@ -304,11 +305,13 @@ Open **Settings > Prompt Optimization**, or run **Prompt Optimization settings**
 | Setting | Description |
 |---|---|
 | Mode | `concise` (~800 chars) or `full` |
+| Output language | Follow the app locale (default), pin Chinese or English, or follow the draft's input language |
 | Model | Full-width picker: search a connected provider/model, or type `provider/model` and use it directly |
 | Thinking | Reasoning effort for expansions; empty follows the composer's variant |
 | Project context | Read `package.json`, rule files, and git status |
 | Session outline | Experimental right-side message list with click-to-scroll |
 | Toolbar animation | Animate the icon while a draft is expanded (on by default) |
+| Support the project | Opens the GitHub repository to star it; the first successful expansion also adds a one-time **Star on GitHub** button to the success toast |
 
 The model picker loads the provider catalog over the plugin's `catalog` RPC, so the GUI stays on public plugin APIs. Leaving it empty shows a muted placeholder and follows `opencode.jsonc`; `auto` and `composer` are preset pills in the picker.
 

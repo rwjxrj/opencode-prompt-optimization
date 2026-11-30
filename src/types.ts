@@ -46,6 +46,7 @@ export type OptimizeInput = {
   modelPreference?: string
   variant?: string
   projectContext?: boolean
+  language?: "zh" | "en" | "input"
 }
 
 export type OptimizeResult =

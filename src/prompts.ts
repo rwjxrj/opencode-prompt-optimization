@@ -101,10 +101,21 @@ export type BuildPromptInput = {
   projectContext?: string
   targetModelID?: string
   prompts: Record<string, string>
+  language?: "zh" | "en" | "input"
 }
 
 export function buildPrompt(input: BuildPromptInput): string {
   const parts: string[] = [selectPrompt(input.targetModelID, input.prompts)]
+
+  if (input.language === "zh") {
+    parts.push(
+      "【输出语言】必须全程使用中文输出（标题与正文均为中文）；即使输入是英文或其他语言，也要翻译成中文后再输出。此要求优先于上文「语言与输入一致」的说明。",
+    )
+  } else if (input.language === "en") {
+    parts.push(
+      "【输出语言】必须全程使用英文（English）输出（标题与正文均为英文）；即使输入是中文或其他语言，也要翻译成英文后再输出。此要求优先于上文「语言与输入一致」的说明。",
+    )
+  }
 
   if (input.mode === "concise") {
     parts.push("【长度】简洁模式：目标约 800 字符以内，信息完整优先于凑长度。")

@@ -57,7 +57,17 @@ jobs:
             echo "Release already exists."
             exit 0
           fi
-          gh release create "$GITHUB_REF_NAME" \
-            --title "$GITHUB_REF_NAME" \
-            --generate-notes \
-            --verify-tag
+          NOTES=".github/release-notes/${GITHUB_REF_NAME}.md"
+          if [ -f "$NOTES" ]; then
+            TITLE=$(head -n1 "$NOTES")
+            tail -n +2 "$NOTES" > "$RUNNER_TEMP/release-notes.md"
+            gh release create "$GITHUB_REF_NAME" \
+              --title "$TITLE" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" \
+              --verify-tag
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              --title "$GITHUB_REF_NAME" \
+              --generate-notes \
+              --verify-tag
+          fi

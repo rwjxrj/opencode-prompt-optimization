@@ -3,6 +3,7 @@ import { SettingsPage, usePlugin, type SetupContext } from "@opencode/plugin/gui
 import type { CatalogModel, CatalogProvider, CatalogResult } from "../types.js"
 import { PromptOptimization } from "../rpc.js"
 import type { definition } from "./definition.js"
+import { REPO_URL } from "./definition.js"
 import { contextLabel, findModelEntry, providerColor, variantsFor } from "./catalog.js"
 import { requestOutlineOpen } from "./outline.js"
 
@@ -181,6 +182,29 @@ function Settings() {
           >
             <option value="concise">{ctx.t("settings.mode.concise")}</option>
             <option value="full">{ctx.t("settings.mode.full")}</option>
+          </select>
+        </div>
+
+        <div class="pe-row pe-row--inline">
+          <span class="pe-row-text">
+            <span class="pe-row-title">{ctx.t("settings.language")}</span>
+            <span class="pe-row-help">{ctx.t("settings.language.help")}</span>
+          </span>
+          <select
+            class="pe-select"
+            value={prefs.value.language ?? "auto"}
+            onChange={(event) => {
+              const next = event.currentTarget.value
+              const language = next === "zh" || next === "en" || next === "input" ? next : "auto"
+              prefs.update((draft) => {
+                draft.language = language
+              })
+            }}
+          >
+            <option value="auto">{ctx.t("settings.language.auto")}</option>
+            <option value="zh">{ctx.t("settings.language.zh")}</option>
+            <option value="en">{ctx.t("settings.language.en")}</option>
+            <option value="input">{ctx.t("settings.language.input")}</option>
           </select>
         </div>
 
@@ -408,6 +432,18 @@ function Settings() {
             </span>
           </span>
         </label>
+
+        <button
+          type="button"
+          class="pe-row pe-row--inline pe-star"
+          onClick={() => ctx.system.openExternal(REPO_URL)}
+        >
+          <span class="pe-row-text">
+            <span class="pe-row-title">{ctx.t("settings.star")}</span>
+            <span class="pe-row-help">{ctx.t("settings.star.help")}</span>
+          </span>
+          <span class="pe-link">{ctx.t("action.star")} ↗</span>
+        </button>
       </div>
     </div>
   )
@@ -428,6 +464,10 @@ div.pe-row--inline{cursor:default}
 .pe-row-text{display:flex;flex-direction:column;gap:8px;min-width:0}
 .pe-row-title{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:530;line-height:1.5;letter-spacing:-.04px;color:var(--v2-text-text-base,var(--pe-fg))}
 .pe-row-help{font-size:13px;font-weight:440;line-height:20px;margin-block:-3.5px;color:var(--v2-text-text-muted,var(--pe-muted))}
+.pe-star{width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding-inline:0}
+.pe-star:hover .pe-row-title{color:var(--pe-accent)}
+.pe-star:focus-visible{outline:2px solid var(--pe-accent);outline-offset:2px;border-radius:6px}
+.pe-link{flex:none;font-size:12px;color:var(--pe-accent);white-space:nowrap}
 .pe-badge{font-size:10px;font-weight:500;padding:1px 6px;border-radius:999px;background:var(--pe-accent-soft);color:var(--pe-accent)}
 .pe-select{appearance:base-select;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;height:32px;min-width:170px;border:1px solid var(--pe-border);border-radius:8px;background:var(--pe-card);color:inherit;padding:0 24px;font-size:12px;cursor:pointer}
 .pe-select::picker-icon,.pe-strength::picker-icon{color:var(--pe-muted);font-size:10px;transition:rotate .15s}

@@ -1,5 +1,16 @@
 # Changelog
 
+Notable changes, grouped by type (Added / Changed / Fixed / Removed). Version 0.3.2 onward follows this grouping; earlier entries are kept as-is.
+
+## 0.3.2 — 2026-11-30
+
+### Added
+- **Output language setting.** Pick Follow app language (default), Chinese, English, or Follow input. The default follows the desktop locale, so an English UI returns an English prompt instead of a Chinese one. The chosen language wins over the draft's language, including translating an English draft; the old "match the input language" rule is overridden. The Chinese path is unchanged.
+- **Support the project.** A row in Settings opens the repository, and the first successful expansion adds a one-time **Star on GitHub** action to the success toast. The prompt is recorded in prefs when shown, so it never repeats.
+
+### Fixed
+- **Wrong-session writes.** Re-check the routed session before writing, so an expansion that finishes after you switch sessions no longer overwrites the new draft. The draft is kept and a "session changed" toast appears instead.
+
 ## 0.3.1
 
 - Keep `@` mentions as real chips after expansion: drafts are now read from and written to the host composer editor as a document of text and reference segments, instead of `composer.setText()`, which flattened every mention. A mention in the middle of a sentence (the host inserts it without a leading space) is no longer missed, and undo / previous / next version keep the chips too.

@@ -156,6 +156,7 @@ export default Plugin.define({
           mode: input.mode,
           model: input.modelPreference,
           projectContext: input.projectContext,
+          language: input.language,
         })
 
         const decision = shouldSkip(input.text, config)
@@ -233,6 +234,7 @@ export default Plugin.define({
           projectContext,
           targetModelID,
           prompts: config.prompts,
+          language: config.language,
         })
 
         try {

@@ -53,3 +53,29 @@ describe("buildPrompt", () => {
     expect(prompt).toContain("轻度润色")
   })
 })
+
+describe("buildPrompt output language", () => {
+  const base = {
+    text: "add a status bar",
+    mode: "concise" as const,
+    structured: false,
+    round: 1,
+    prompts: DEFAULT_PROMPTS,
+  }
+
+  it("forces English with a priority directive", () => {
+    const prompt = buildPrompt({ ...base, language: "en" })
+    expect(prompt).toContain("【输出语言】")
+    expect(prompt).toContain("英文")
+  })
+
+  it("forces Chinese with a priority directive", () => {
+    const prompt = buildPrompt({ ...base, language: "zh" })
+    expect(prompt).toContain("【输出语言】")
+    expect(prompt).toContain("中文")
+  })
+
+  it("adds no directive when following the input", () => {
+    expect(buildPrompt({ ...base, language: "input" })).not.toContain("【输出语言】")
+  })
+})
