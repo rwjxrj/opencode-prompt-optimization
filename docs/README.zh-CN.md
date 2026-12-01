@@ -30,7 +30,7 @@
 - **适用人群：** 使用 OpenCode Desktop、习惯用自然语言描述需求并希望直接获得结构化初稿的开发者。
 - **完全可控：** `@` 引用保持为真实的 mention 芯片，当前窗口内存保留最近 5 个可撤销版本，发送仍由**你自己**按 Enter 决定。
 - **零副作用：** 不会自动发送消息、不会写入会话历史，也不会代理任何模型凭据。
-- **当前状态：** 实验版（npm 已发布 `opencode-prompt-optimization@0.3.4`）。OpenCode Desktop 的 GUI 插件 API 仍为 experimental，建议锁定所测试的 OpenCode 版本。
+- **当前状态：** 实验版（npm 已发布 `opencode-prompt-optimization@0.3.5`）。OpenCode Desktop 的 GUI 插件 API 仍为 experimental，建议锁定所测试的 OpenCode 版本。
 
 ---
 
@@ -161,7 +161,7 @@
 opencode plugin add opencode-prompt-optimization
 ```
 
-如需锁定版本可追加版本号（例如 `opencode plugin add opencode-prompt-optimization@0.3.4`）；不带版本号时停留在安装版本，可通过 `opencode plugin update` 更新到最新版。
+如需锁定版本可追加版本号（例如 `opencode plugin add opencode-prompt-optimization@0.3.5`）；不带版本号时停留在安装版本，可通过 `opencode plugin update` 更新到最新版。
 
 也可以手动编辑 `opencode.jsonc`：
 
@@ -195,7 +195,7 @@ opencode plugin add opencode-prompt-optimization
 如果你自行管理依赖安装，请使用 npm 安装并将绝对路径写入配置（OpenCode 不会自动扫描 `node_modules`）：
 
 ```bash
-npm install opencode-prompt-optimization@0.3.4
+npm install opencode-prompt-optimization@0.3.5
 ```
 
 ```jsonc

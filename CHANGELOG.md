@@ -2,6 +2,12 @@
 
 Notable changes, grouped by type (Added / Changed / Fixed / Removed). Version 0.3.2 onward follows this grouping; earlier entries are kept as-is.
 
+## 0.3.5 — 2026-12-01
+
+### Changed
+
+- **Read files screenshots.** Both READMEs now show the **Read files** settings (Project and Global · OpenCode cards, exists/missing status, First match / Read all, fallback to global) so the npm package page matches the current feature set.
+
 ## 0.3.4 — 2026-12-01
 
 ### Added

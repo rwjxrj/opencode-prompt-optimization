@@ -30,7 +30,7 @@
 - **Designed for:** OpenCode Desktop users who write natural-language prompts and want a structured first draft without leaving the composer.
 - **You stay in control:** `@` mentions stay real chips, up to 5 versions remain undoable in memory, and **you** press Enter to send.
 - **Zero side effects:** Never sends messages automatically, never writes session history, and never proxies model credentials.
-- **Status:** Experimental (`opencode-prompt-optimization@0.3.4` on npm). The OpenCode Desktop GUI plugin API is marked experimental upstream; pin the OpenCode version you test against.
+- **Status:** Experimental (`opencode-prompt-optimization@0.3.5` on npm). The OpenCode Desktop GUI plugin API is marked experimental upstream; pin the OpenCode version you test against.
 
 ---
 
@@ -157,7 +157,7 @@ Add the plugin to your **global** OpenCode configuration (Desktop loads GUI plug
 opencode plugin add opencode-prompt-optimization
 ```
 
-To pin a specific version, append it (for example, `opencode plugin add opencode-prompt-optimization@0.3.4`). A bare name stays on the installed version; `opencode plugin update` upgrades to the latest release.
+To pin a specific version, append it (for example, `opencode plugin add opencode-prompt-optimization@0.3.5`). A bare name stays on the installed version; `opencode plugin update` upgrades to the latest release.
 
 Or configure `opencode.jsonc` manually:
 
@@ -191,7 +191,7 @@ With custom options:
 If you manage packages yourself, install via npm and point `opencode.jsonc` to the absolute directory (OpenCode does not scan `node_modules` automatically):
 
 ```bash
-npm install opencode-prompt-optimization@0.3.4
+npm install opencode-prompt-optimization@0.3.5
 ```
 
 ```jsonc
