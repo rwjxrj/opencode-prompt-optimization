@@ -89,6 +89,10 @@
 
 *Settings page (`Settings > Prompt Optimization`) with mode, output language, model picker, thinking effort, project context, session outline, and animation toggles.*
 
+![Read files settings: project and global rule files](assets/screenshots/readfiles-en.png)
+
+*Read files: pick rule files per source — your project and the global OpenCode config dir — with exists/missing status, **First match** / **Read all**, and an optional fallback to global.*
+
 ---
 
 ## Example Output
