@@ -1,5 +1,6 @@
 import { DEFAULT_PROMPTS } from "./prompts.js"
-import type { Mode, PluginOptions } from "./types.js"
+import { DEFAULT_CONTEXT_FILES, DEFAULT_GLOBAL_CONTEXT_FILES } from "./types.js"
+import type { ContextReadMode, Mode, PluginOptions } from "./types.js"
 
 export type OutputLanguage = "zh" | "en" | "input"
 
@@ -14,6 +15,10 @@ export type Config = {
   skipPatterns: RegExp[]
   projectContext: boolean
   projectContextBudget: number
+  contextFiles: string[]
+  contextGlobalFiles: string[]
+  contextReadMode: ContextReadMode
+  contextIncludeGlobal: boolean
   draftFallback: boolean
   prompts: Record<string, string>
   language: OutputLanguage
@@ -23,6 +28,10 @@ export type ConfigOverrides = {
   mode?: Mode
   model?: string
   projectContext?: boolean
+  projectContextFiles?: string[]
+  contextGlobalFiles?: string[]
+  contextReadMode?: ContextReadMode
+  contextIncludeGlobal?: boolean
   language?: OutputLanguage
 }
 
@@ -44,6 +53,10 @@ export const DEFAULT_CONFIG: Config = {
   skipPatterns: DEFAULT_SKIP_PATTERNS,
   projectContext: true,
   projectContextBudget: 2048,
+  contextFiles: DEFAULT_CONTEXT_FILES,
+  contextGlobalFiles: DEFAULT_GLOBAL_CONTEXT_FILES,
+  contextReadMode: "first",
+  contextIncludeGlobal: true,
   draftFallback: true,
   prompts: DEFAULT_PROMPTS,
   language: "input",
@@ -62,6 +75,12 @@ function numberOption(value: unknown, fallback: number, min: number): number {
 
 function booleanOption(value: unknown, fallback: boolean): boolean {
   return typeof value === "boolean" ? value : fallback
+}
+
+function stringArrayOption(value: unknown, fallback: string[]): string[] {
+  if (!Array.isArray(value)) return fallback
+  const list = value.filter((entry): entry is string => typeof entry === "string" && entry.trim() !== "")
+  return list.length > 0 ? list : fallback
 }
 
 function compilePatterns(value: unknown): RegExp[] {
@@ -91,6 +110,8 @@ export function resolveConfig(options: PluginOptions = {}, overrides: ConfigOver
   const mode = overrides.mode ?? options.mode
   const model = overrides.model ?? options.model
   const projectContext = overrides.projectContext ?? options.projectContext
+  const contextReadMode = overrides.contextReadMode ?? options.contextReadMode
+  const contextIncludeGlobal = overrides.contextIncludeGlobal ?? options.contextIncludeGlobal
 
   return {
     model: typeof model === "string" && model.trim() ? model.trim() : DEFAULT_CONFIG.model,
@@ -107,6 +128,17 @@ export function resolveConfig(options: PluginOptions = {}, overrides: ConfigOver
       DEFAULT_CONFIG.projectContextBudget,
       0,
     ),
+    contextFiles: stringArrayOption(
+      overrides.projectContextFiles ?? options.projectContextFiles,
+      DEFAULT_CONFIG.contextFiles,
+    ),
+    contextGlobalFiles: stringArrayOption(
+      overrides.contextGlobalFiles ?? options.contextGlobalFiles,
+      DEFAULT_CONFIG.contextGlobalFiles,
+    ),
+    contextReadMode:
+      contextReadMode === "all" ? "all" : contextReadMode === "first" ? "first" : DEFAULT_CONFIG.contextReadMode,
+    contextIncludeGlobal: booleanOption(contextIncludeGlobal, DEFAULT_CONFIG.contextIncludeGlobal),
     draftFallback: booleanOption(options.draftFallback, DEFAULT_CONFIG.draftFallback),
     prompts: mergePrompts(options.prompts),
     language:

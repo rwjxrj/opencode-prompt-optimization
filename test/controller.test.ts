@@ -5,11 +5,11 @@ const TEXT = "帮我做一个数据看板，包含筛选和导出"
 type Request = { round: number; text: string; variant?: string }
 type Args = Parameters<typeof createController>
 
-function setup(reply: (input: Request) => unknown, initial: string = TEXT) {
+function setup(reply: (input: Request) => unknown, initial: string = TEXT, overrides: Record<string, unknown> = {}) {
   let sessionID: string | undefined = "ses_test"
   let composerText = initial
   const rpcInputs: Request[] = []
-  const prefs = { mode: "concise", model: "auto", projectContext: false }
+  const prefs = { mode: "concise", model: "auto", projectContext: false, ...overrides }
   const composer = {
     text: () => composerText,
     setText: (value: string) => {
@@ -106,5 +106,18 @@ describe("controller.expand outcome", () => {
 
     await expect(run.controller.expand()).resolves.toBe("done")
     expect(run.rpcInputs).toHaveLength(1)
+  })
+
+  it("sends disabled context files only as omitted from the enabled list", async () => {
+    const run = setup(() => ({ ok: true, text: "EXPANDED" }), TEXT, {
+      contextDisabledFiles: ["CLAUDE.md"],
+      contextFiles: ["MY.md"],
+    })
+
+    await expect(run.controller.expand()).resolves.toBe("done")
+    const sent = run.rpcInputs[0] as unknown as { projectContextFiles: string[] }
+    expect(sent.projectContextFiles).toContain("AGENTS.md")
+    expect(sent.projectContextFiles).toContain("MY.md")
+    expect(sent.projectContextFiles).not.toContain("CLAUDE.md")
   })
 })

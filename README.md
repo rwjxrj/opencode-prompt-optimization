@@ -30,7 +30,7 @@
 - **Designed for:** OpenCode Desktop users who write natural-language prompts and want a structured first draft without leaving the composer.
 - **You stay in control:** `@` mentions stay real chips, up to 5 versions remain undoable in memory, and **you** press Enter to send.
 - **Zero side effects:** Never sends messages automatically, never writes session history, and never proxies model credentials.
-- **Status:** Experimental (`opencode-prompt-optimization@0.3.2` on npm). The OpenCode Desktop GUI plugin API is marked experimental upstream; pin the OpenCode version you test against.
+- **Status:** Experimental (`opencode-prompt-optimization@0.3.4` on npm). The OpenCode Desktop GUI plugin API is marked experimental upstream; pin the OpenCode version you test against.
 
 ---
 
@@ -71,7 +71,7 @@
 | **Reference Preservation** | Masks `@file` mentions, attached references, and leading `/command` tokens as `[[refN]]` before calling the model, then restores them as real clickable chips. |
 | **Visual Feedback** | Toolbar button displays a rotating gradient ring and animated composer border while expanding, flipping to a green checkmark on completion. |
 | **Model & Thinking** | Pick a specific `provider/model` and reasoning effort (`Thinking`) in Settings, or leave empty to follow the composer; supports `*gpt*` and `*claude*` prompt families. |
-| **Project Context** | Optionally reads a strict whitelist (`package.json`, rule files, current git branch/changed files) to ground expansions in real project facts. |
+| **Project Context** | Optionally reads `package.json`, rule files, and the current git branch/changed files. Rule files are read per source — your project first, then the global OpenCode config dir — and you choose which files to read in **Settings > Read files**. |
 | **Bilingual & Output Language** | Ships English and Simplified Chinese UI; output language defaults to the app locale and can be pinned to English, Chinese, or input language. |
 | **Session Outline *(Experimental)*** | Optional right-hand panel listing your messages in the current session with click-to-scroll, active highlight, **Load earlier**, and **Latest** controls. |
 
@@ -153,7 +153,7 @@ Add the plugin to your **global** OpenCode configuration (Desktop loads GUI plug
 opencode plugin add opencode-prompt-optimization
 ```
 
-To pin a specific version, append it (for example, `opencode plugin add opencode-prompt-optimization@0.3.2`). A bare name stays on the installed version; `opencode plugin update` upgrades to the latest release.
+To pin a specific version, append it (for example, `opencode plugin add opencode-prompt-optimization@0.3.4`). A bare name stays on the installed version; `opencode plugin update` upgrades to the latest release.
 
 Or configure `opencode.jsonc` manually:
 
@@ -187,7 +187,7 @@ With custom options:
 If you manage packages yourself, install via npm and point `opencode.jsonc` to the absolute directory (OpenCode does not scan `node_modules` automatically):
 
 ```bash
-npm install opencode-prompt-optimization@0.3.2
+npm install opencode-prompt-optimization@0.3.4
 ```
 
 ```jsonc
@@ -298,6 +298,7 @@ Open **Settings > Prompt Optimization** (or command `prompt-optimization.setting
 | **Model** | Search connected providers/models via the `catalog` RPC, pick `auto` / `composer`, or type `provider/model` |
 | **Thinking** | Reasoning effort (`variant`) for expansions; empty follows the composer |
 | **Project context** | Read whitelisted project facts (`package.json`, rule files, git status) |
+| **Read files** | Choose which rule files to read from the project and from the global OpenCode config dir (default: project whitelist, global `AGENTS.md`), pick **First match** or **Read all**, and set whether to fall back to global when the project has none |
 | **Session outline** | Enable the experimental right-side message list |
 | **Toolbar animation** | Animate the toolbar icon and composer border while expanding (on by default) |
 | **Support the project** | Opens the GitHub repository; the first successful expansion also offers a one-time **Star on GitHub** toast action |
@@ -316,6 +317,10 @@ Open **Settings > Prompt Optimization** (or command `prompt-optimization.setting
 | `skipPatterns` | built-in | Array of regex strings; replaces the built-in skip list |
 | `projectContext` | `true` | Enable whitelisted project context injection |
 | `projectContextBudget` | `2048` | Character budget for injected project context |
+| `contextFiles` | project whitelist | Rule files to read from the project directory |
+| `contextGlobalFiles` | `["AGENTS.md"]` | Rule files to read from the global OpenCode config dir |
+| `contextReadMode` | `"first"` | `"first"` (first existing file per source) or `"all"` (read every enabled file) |
+| `contextIncludeGlobal` | `true` | In `first` mode, fall back to the global config dir when the project has no matching file |
 | `draftFallback` | `true` | Enable DOM fallback on Home / unmounted draft pages |
 | `prompts` | built-in | Map of glob → prompt template (includes `*gpt*` and `*claude*`) |
 
@@ -328,11 +333,18 @@ Open **Settings > Prompt Optimization** (or command `prompt-optimization.setting
 - Explicit `provider/model`: Used as-is.
 - The **Thinking** selector lists the picked model's `reasoningEffort` variants and sends the chosen value as `variant`.
 
-#### Project context whitelist
-Only these sources are read (cached for 5 minutes per directory, capped at `projectContextBudget`):
-- `package.json` (name, description, dependency names)
-- `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `.windsurfrules`, `CONVENTIONS.md`, `.github/copilot-instructions.md`
-- Current git branch and changed file names (excluding `node_modules/`)
+#### Project context: sources and rule files
+`package.json` (name, description, dependency names) and the current git branch/changed-file names are read from the project directory (cached for 5 minutes per directory, capped at `projectContextBudget`).
+
+Rule files are read per source, so a stray rule file in your home directory or the global config no longer leaks into every project:
+- **Project** — your project directory. Default candidates: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `.windsurfrules`, `CONVENTIONS.md`, `.github/copilot-instructions.md`.
+- **Global · OpenCode** — the OpenCode config dir (`$XDG_CONFIG_HOME/opencode` or `~/.config/opencode`). Default: `AGENTS.md` only.
+
+Two read strategies:
+- **First match** (default) — read the first existing file in each source; if the project has no matching file, fall back to global (toggleable).
+- **Read all** — read every enabled file from both sources, then apply `projectContextBudget`.
+
+Pick files, add custom names, and switch strategies under **Settings > Prompt Optimization → Read files**. Unchecking a file keeps it in the list and only stops reading it.
 
 </details>
 

@@ -7,7 +7,7 @@ import { PromptOptimization } from "../rpc.js"
 import type { OptimizeResult } from "../types.js"
 import { adoptElements, readEditorDoc, writeDocument } from "./composer-dom.js"
 import type { definition } from "./definition.js"
-import { REPO_URL } from "./definition.js"
+import { DEFAULT_GLOBAL_FILES, DEFAULT_PROJECT_CONTEXT_FILES, REPO_URL } from "./definition.js"
 import { DRAFT_KEY, type DraftComposer, type TargetComposer } from "./draft.js"
 import { failureDetail } from "./failure.js"
 import { RunStore } from "./state.js"
@@ -34,6 +34,12 @@ export function createController(ctx: Ctx, draft: DraftComposer): Controller {
   function currentConfig() {
     const prefs = ctx.stores.prefs.value
     const storedModel = prefs.model?.trim()
+    const projectFiles = [
+      ...new Set([...DEFAULT_PROJECT_CONTEXT_FILES, ...(prefs.contextFiles ?? [])]),
+    ].filter((name) => !(prefs.contextDisabledFiles ?? []).includes(name))
+    const globalFiles = [
+      ...new Set([...DEFAULT_GLOBAL_FILES, ...(prefs.contextGlobalFiles ?? [])]),
+    ].filter((name) => !(prefs.contextDisabledGlobalFiles ?? []).includes(name))
 
     // The settings store must not silently override opencode.jsonc with its
     // old default "auto". Empty or "auto" means "use the configured model".
@@ -41,6 +47,10 @@ export function createController(ctx: Ctx, draft: DraftComposer): Controller {
       mode: prefs.mode,
       model: storedModel && storedModel !== "auto" ? storedModel : undefined,
       projectContext: prefs.projectContext,
+      projectContextFiles: projectFiles,
+      contextGlobalFiles: globalFiles,
+      contextReadMode: prefs.contextReadMode,
+      contextIncludeGlobal: prefs.contextIncludeGlobal,
       language: resolveLanguage(prefs.language, ctx.locale?.locale?.() ?? "en"),
     })
   }
@@ -201,6 +211,10 @@ export function createController(ctx: Ctx, draft: DraftComposer): Controller {
         modelPreference: config.model,
         ...(variant ? { variant } : {}),
         projectContext: config.projectContext,
+        projectContextFiles: config.contextFiles,
+        contextGlobalFiles: config.contextGlobalFiles,
+        contextReadMode: config.contextReadMode,
+        contextIncludeGlobal: config.contextIncludeGlobal,
         language: config.language,
       })) as OptimizeResult
 

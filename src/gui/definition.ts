@@ -1,5 +1,9 @@
 import { Schema } from "effect"
 import { Plugin, Store } from "@opencode/plugin/gui"
+import { DEFAULT_CONTEXT_FILES, DEFAULT_GLOBAL_CONTEXT_FILES } from "../types.js"
+
+export const DEFAULT_PROJECT_CONTEXT_FILES = DEFAULT_CONTEXT_FILES
+export const DEFAULT_GLOBAL_FILES = DEFAULT_GLOBAL_CONTEXT_FILES
 
 /** The repository page; GitHub has no link that stars directly, so the user clicks Star there. */
 export const REPO_URL = "https://github.com/rwjxrj/opencode-prompt-optimization"
@@ -9,6 +13,12 @@ type Prefs = {
   model?: string
   variant?: string
   projectContext?: boolean
+  contextFiles?: string[]
+  contextGlobalFiles?: string[]
+  contextDisabledFiles?: string[]
+  contextDisabledGlobalFiles?: string[]
+  contextReadMode?: "first" | "all"
+  contextIncludeGlobal?: boolean
   outline?: boolean
   animate?: boolean
   star?: boolean
@@ -20,6 +30,12 @@ const prefsSchema = Schema.Struct({
   model: Schema.optional(Schema.String),
   variant: Schema.optional(Schema.String),
   projectContext: Schema.optional(Schema.Boolean),
+  contextFiles: Schema.optional(Schema.Array(Schema.String)),
+  contextGlobalFiles: Schema.optional(Schema.Array(Schema.String)),
+  contextDisabledFiles: Schema.optional(Schema.Array(Schema.String)),
+  contextDisabledGlobalFiles: Schema.optional(Schema.Array(Schema.String)),
+  contextReadMode: Schema.optional(Schema.Union([Schema.Literal("first"), Schema.Literal("all")])),
+  contextIncludeGlobal: Schema.optional(Schema.Boolean),
   outline: Schema.optional(Schema.Boolean),
   animate: Schema.optional(Schema.Boolean),
   star: Schema.optional(Schema.Boolean),
@@ -96,6 +112,18 @@ export const definition = Plugin.define({
       "settings.tag.fast": "fast",
       "settings.projectContext": "Project context",
       "settings.projectContext.help": "Read package.json, rule files, and git status.",
+      "settings.context.files": "Read files",
+      "settings.context.mode": "Read strategy",
+      "settings.context.mode.first": "First match",
+      "settings.context.mode.all": "Read all",
+      "settings.context.includeGlobal": "Fall back to global when the project has none",
+      "settings.context.project": "Project",
+      "settings.context.global": "Global · OpenCode",
+      "settings.context.add": "Add file name",
+      "settings.context.reset": "Reset defaults",
+      "settings.context.exists": "exists",
+      "settings.context.missing": "missing",
+      "settings.context.summary": "{sources} sources · {mode} · {files} files",
       "settings.outline": "Session outline",
       "settings.outline.badge": "experimental",
       "settings.outline.help": "List your messages in the right side panel and click one to scroll to it. Open it from the side panel's + menu.",
@@ -185,6 +213,18 @@ export const definition = Plugin.define({
       "settings.tag.fast": "极速",
       "settings.projectContext": "项目感知",
       "settings.projectContext.help": "读取 package.json、规则文件和 git 状态。",
+      "settings.context.files": "读取文件",
+      "settings.context.mode": "读取策略",
+      "settings.context.mode.first": "命中即停",
+      "settings.context.mode.all": "全部读取",
+      "settings.context.includeGlobal": "项目缺失时回退全局",
+      "settings.context.project": "项目",
+      "settings.context.global": "全局 · OpenCode",
+      "settings.context.add": "添加文件名",
+      "settings.context.reset": "恢复默认",
+      "settings.context.exists": "存在",
+      "settings.context.missing": "缺失",
+      "settings.context.summary": "{sources} 个来源 · {mode} · {files} 个文件",
       "settings.outline": "会话目录",
       "settings.outline.badge": "实验",
       "settings.outline.help": "在右侧面板列出你的消息，点击跳转到对应位置。启用后从面板的 + 菜单打开。",

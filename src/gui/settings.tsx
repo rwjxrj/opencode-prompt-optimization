@@ -3,7 +3,7 @@ import { SettingsPage, usePlugin, type SetupContext } from "@opencode/plugin/gui
 import type { CatalogModel, CatalogProvider, CatalogResult } from "../types.js"
 import { PromptOptimization } from "../rpc.js"
 import type { definition } from "./definition.js"
-import { REPO_URL } from "./definition.js"
+import { REPO_URL, DEFAULT_PROJECT_CONTEXT_FILES, DEFAULT_GLOBAL_FILES } from "./definition.js"
 import { contextLabel, findModelEntry, providerColor, variantsFor } from "./catalog.js"
 import { requestOutlineOpen } from "./outline.js"
 
@@ -42,6 +42,256 @@ function ModelRow(props: {
         {props.model.name === props.model.id ? value : `${props.provider.name} · ${props.model.name}`}
       </span>
     </button>
+  )
+}
+
+type ContextEntry = { source: "project" | "global"; name: string; path: string; exists: boolean }
+type ContextInfoResult = { projectDir: string; globalDir: string; entries: ContextEntry[] }
+
+function ContextFilesSettings() {
+  const ctx = usePlugin<typeof definition>()
+  const prefs = ctx.stores.prefs
+  const [expanded, setExpanded] = createSignal(false)
+  const [info, setInfo] = createSignal<ContextInfoResult | null>(null)
+  const [draft, setDraft] = createSignal("")
+
+  const defaultsFor = (source: "project" | "global") =>
+    source === "project" ? DEFAULT_PROJECT_CONTEXT_FILES : DEFAULT_GLOBAL_FILES
+  const storedFor = (source: "project" | "global") =>
+    (source === "project" ? prefs.value.contextFiles : prefs.value.contextGlobalFiles) ?? []
+  const disabledFor = (source: "project" | "global") =>
+    (source === "project" ? prefs.value.contextDisabledFiles : prefs.value.contextDisabledGlobalFiles) ?? []
+  // The list always shows every known file; the checkbox only toggles whether it is
+  // read. That keeps unchecked rows visible instead of deleting them.
+  const filesFor = (source: "project" | "global") => [
+    ...new Set([...defaultsFor(source), ...storedFor(source)]),
+  ]
+  const enabledFor = (source: "project" | "global") =>
+    filesFor(source).filter((name) => !disabledFor(source).includes(name))
+  const mode = () => prefs.value.contextReadMode ?? "first"
+  const includeGlobal = () => prefs.value.contextIncludeGlobal ?? true
+
+  const load = async () => {
+    try {
+      setInfo(
+        (await ctx.client.rpc(PromptOptimization).contextInfo({
+          projectFiles: enabledFor("project"),
+          globalFiles: enabledFor("global"),
+          directory: currentDirectory(),
+        })) as ContextInfoResult,
+      )
+    } catch {
+      setInfo(null)
+    }
+  }
+
+  // Same resolution as the optimizer: session dir, then the server default. The
+  // server-side handler turns the home dir into "no project", so this card matches
+  // what actually gets read (global only on Home/draft pages).
+  const currentDirectory = (): string | undefined => {
+    try {
+      const session = ctx.sessions.current()
+      if (session?.directory) return session.directory
+      const server =
+        ctx.servers.get("sidecar") ??
+        ctx.servers
+          .list()
+          .map((id) => ctx.servers.get(id))
+          .find((entry) => entry !== undefined)
+      return server?.data.location.default().directory
+    } catch {
+      return undefined
+    }
+  }
+
+  const setDisabled = (source: "project" | "global", disabled: string[]) => {
+    prefs.update((draft) => {
+      if (source === "project") draft.contextDisabledFiles = disabled
+      else draft.contextDisabledGlobalFiles = disabled
+    })
+    void load()
+  }
+
+  const toggleFile = (source: "project" | "global", name: string, checked: boolean) => {
+    const disabled = disabledFor(source)
+    setDisabled(
+      source,
+      checked ? disabled.filter((file) => file !== name) : [...new Set([...disabled, name])],
+    )
+  }
+
+  const addFile = (source: "project" | "global") => {
+    const name = draft().trim()
+    if (!name) return
+    prefs.update((draft) => {
+      const key = source === "project" ? "contextFiles" : "contextGlobalFiles"
+      draft[key] = [...new Set([...(draft[key] ?? []), name])]
+    })
+    setDisabled(source, disabledFor(source).filter((file) => file !== name))
+    setDraft("")
+  }
+
+  const existsFor = (source: "project" | "global", name: string) =>
+    info()?.entries.find((entry) => entry.source === source && entry.name === name)?.exists
+
+  const summary = () => {
+    const sources = includeGlobal() ? 2 : 1
+    const files = enabledFor("project").length + (includeGlobal() ? enabledFor("global").length : 0)
+    const modeLabel = ctx.t(mode() === "all" ? "settings.context.mode.all" : "settings.context.mode.first")
+    return ctx
+      .t("settings.context.summary")
+      .replace("{sources}", String(sources))
+      .replace("{mode}", modeLabel)
+      .replace("{files}", String(files))
+  }
+
+  const card = (source: "project" | "global") => {
+    const dir = () => (source === "project" ? info()?.projectDir : info()?.globalDir) ?? ""
+    return (
+      <div class="pe-card">
+        <div class="pe-card-head">
+          <span class="pe-card-title">
+            {ctx.t(source === "project" ? "settings.context.project" : "settings.context.global")}
+          </span>
+          <span class="pe-card-dir" title={dir()}>
+            {dir() || "…"}
+          </span>
+        </div>
+        <div class="pe-files">
+          <For each={filesFor(source)}>
+            {(name) => {
+              const exists = () => existsFor(source, name)
+              return (
+                <label class="pe-file">
+                  <input
+                    type="checkbox"
+                    checked={enabledFor(source).includes(name)}
+                    onChange={(event) => toggleFile(source, name, event.currentTarget.checked)}
+                  />
+                  <span class="pe-file-name">{name}</span>
+                  <span
+                    class="pe-file-status"
+                    data-ok={exists() === true ? "true" : exists() === false ? "false" : "unknown"}
+                  >
+                    {exists() === true
+                      ? `● ${ctx.t("settings.context.exists")}`
+                      : exists() === false
+                        ? `○ ${ctx.t("settings.context.missing")}`
+                        : "·"}
+                  </span>
+                </label>
+              )
+            }}
+          </For>
+        </div>
+        <div class="pe-add">
+          <input
+            class="pe-add-input"
+            placeholder={ctx.t("settings.context.add")}
+            value={draft()}
+            spellcheck={false}
+            onInput={(event) => setDraft(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault()
+                addFile(source)
+              }
+            }}
+          />
+          <button type="button" class="pe-add-btn" title={ctx.t("settings.context.add")} onClick={() => addFile(source)}>
+            ＋
+          </button>
+          <Show when={source === "project"}>
+            <button
+              type="button"
+              class="pe-reset"
+              onClick={() => {
+                prefs.update((draft) => {
+                  draft.contextFiles = []
+                  draft.contextDisabledFiles = []
+                })
+                void load()
+              }}
+            >
+              {ctx.t("settings.context.reset")}
+            </button>
+          </Show>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div class="pe-row pe-context">
+      <button
+        type="button"
+        class="pe-context-head"
+        onClick={() => {
+          const next = !expanded()
+          setExpanded(next)
+          if (next) void load()
+        }}
+      >
+        <span class="pe-row-title">
+          {ctx.t("settings.context.files")} <span class="pe-caret">{expanded() ? "▾" : "▸"}</span>
+        </span>
+        <span class="pe-row-help">{summary()}</span>
+      </button>
+      <Show when={expanded()}>
+        <div class="pe-context-body">
+          <div class="pe-context-toolbar">
+            <span class="pe-seg">
+              <button
+                type="button"
+                class="pe-seg-btn"
+                data-active={mode() === "first" ? "true" : "false"}
+                onClick={() => {
+                  prefs.update((draft) => {
+                    draft.contextReadMode = "first"
+                  })
+                  void load()
+                }}
+              >
+                {ctx.t("settings.context.mode.first")}
+              </button>
+              <button
+                type="button"
+                class="pe-seg-btn"
+                data-active={mode() === "all" ? "true" : "false"}
+                onClick={() => {
+                  prefs.update((draft) => {
+                    draft.contextReadMode = "all"
+                  })
+                  void load()
+                }}
+              >
+                {ctx.t("settings.context.mode.all")}
+              </button>
+            </span>
+            <Show when={mode() === "first"}>
+              <label class="pe-check">
+                <input
+                  type="checkbox"
+                  checked={includeGlobal()}
+                  onChange={(event) => {
+                    const checked = event.currentTarget.checked
+                    prefs.update((draft) => {
+                      draft.contextIncludeGlobal = checked
+                    })
+                    void load()
+                  }}
+                />
+                {ctx.t("settings.context.includeGlobal")}
+              </label>
+            </Show>
+          </div>
+          <div class="pe-cards">
+            {card("project")}
+            {card("global")}
+          </div>
+        </div>
+      </Show>
+    </div>
   )
 }
 
@@ -393,6 +643,10 @@ function Settings() {
           </span>
         </label>
 
+        <Show when={prefs.value.projectContext ?? true}>
+          <ContextFilesSettings />
+        </Show>
+
         <label class="pe-row pe-row--inline">
           <span class="pe-row-text">
             <span class="pe-row-title">
@@ -526,7 +780,35 @@ div.pe-row--inline{cursor:default}
 .pe-empty{padding:14px 10px;color:var(--pe-muted);font-size:12px;text-align:center}
 .pe-direct{margin:6px;padding:8px 10px;border:1px dashed var(--pe-border);border-radius:8px;background:transparent;color:var(--pe-fg);font-size:12px;text-align:left;cursor:pointer}
 .pe-direct:hover{background:var(--pe-hover)}
-@media (max-width:600px){.pe-header{padding:48px 0 0}.pe-list{margin:24px 0 calc(80px + var(--settings-bottom-inset,0px))}.pe-row{flex-direction:column;align-items:stretch;gap:16px}.pe-row--inline{align-items:flex-start}.pe-switch{align-self:flex-end}.pe-select{width:100%}.pe-body{grid-template-columns:1fr;height:auto;max-height:340px}.pe-providers{border-right:0;border-bottom:1px solid var(--pe-line);max-height:130px}}
+.pe-context{flex-direction:column;align-items:stretch;gap:12px}
+.pe-context-head{display:flex;flex-direction:column;gap:6px;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.pe-context-head:hover .pe-row-title{color:var(--pe-accent)}
+.pe-context-body{display:flex;flex-direction:column;gap:12px}
+.pe-context-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.pe-seg{display:inline-flex;border:1px solid var(--pe-border);border-radius:8px;overflow:hidden}
+.pe-seg-btn{border:0;background:transparent;color:var(--pe-muted);font-size:12px;padding:5px 10px;cursor:pointer}
+.pe-seg-btn:hover{background:var(--pe-hover);color:var(--pe-fg)}
+.pe-seg-btn[data-active="true"]{background:var(--pe-accent-soft);color:var(--pe-accent)}
+.pe-check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--pe-muted);cursor:pointer}
+.pe-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pe-card{border:1px solid var(--pe-border);border-radius:10px;padding:10px;background:var(--pe-soft);min-width:0}
+.pe-card-head{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.pe-card-title{font-size:12px;font-weight:600}
+.pe-card-dir{font-size:11px;color:var(--pe-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pe-files{display:flex;flex-direction:column;gap:2px;max-height:180px;overflow-y:auto}
+.pe-file{display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:6px;font-size:12px;cursor:pointer}
+.pe-file:hover{background:var(--pe-hover)}
+.pe-file input{flex:none;margin:0}
+.pe-file-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pe-file-status{flex:none;font-size:11px;color:var(--pe-muted)}
+.pe-file-status[data-ok="true"]{color:#16a34a}
+.pe-file-status[data-ok="false"]{color:var(--pe-muted)}
+.pe-add{display:flex;align-items:center;gap:6px;margin-top:8px}
+.pe-add-input{flex:1;min-width:0;height:28px;border:1px solid var(--pe-border);border-radius:7px;background:var(--pe-card);color:inherit;padding:0 8px;font-size:12px}
+.pe-add-btn{flex:none;height:28px;width:28px;border:1px solid var(--pe-border);border-radius:7px;background:var(--pe-card);color:inherit;cursor:pointer}
+.pe-add-btn:hover{background:var(--pe-hover)}
+.pe-reset{flex:none;border:0;background:transparent;color:var(--pe-accent);font-size:11px;cursor:pointer;white-space:nowrap}
+@media (max-width:600px){.pe-header{padding:48px 0 0}.pe-list{margin:24px 0 calc(80px + var(--settings-bottom-inset,0px))}.pe-row{flex-direction:column;align-items:stretch;gap:16px}.pe-row--inline{align-items:flex-start}.pe-switch{align-self:flex-end}.pe-select{width:100%}.pe-body{grid-template-columns:1fr;height:auto;max-height:340px}.pe-providers{border-right:0;border-bottom:1px solid var(--pe-line);max-height:130px}.pe-cards{grid-template-columns:1fr}}
 `
 
 export function createSettingsPage(ctx: Ctx): SettingsPage {

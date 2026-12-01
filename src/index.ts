@@ -3,7 +3,7 @@ import { resolveConfig } from "./config.js"
 import { buildPrompt } from "./prompts.js"
 import { cleanOutput, shouldSkip, validateOutput } from "./optimizer.js"
 import { pickModel, modelTags } from "./model.js"
-import { readProjectContext, resolveProjectDirectory } from "./project-context.js"
+import { readContextInfo, readProjectContext, resolveProjectDirectory } from "./project-context.js"
 import { PromptOptimization } from "./rpc.js"
 import type {
   CatalogModel,
@@ -156,6 +156,10 @@ export default Plugin.define({
           mode: input.mode,
           model: input.modelPreference,
           projectContext: input.projectContext,
+          projectContextFiles: input.projectContextFiles,
+          contextGlobalFiles: input.contextGlobalFiles,
+          contextReadMode: input.contextReadMode,
+          contextIncludeGlobal: input.contextIncludeGlobal,
           language: input.language,
         })
 
@@ -209,17 +213,16 @@ export default Plugin.define({
             pluginDirectory: ctx.location?.directory,
           })
 
-          if (directory) {
-            const vcs = await readVcs(ctx, directory)
-            try {
-              projectContext = await readProjectContext(
-                directory,
-                config.projectContextBudget,
-                vcs,
-              )
-            } catch {
-              projectContext = ""
-            }
+          try {
+            const vcs = directory ? await readVcs(ctx, directory) : undefined
+            projectContext = await readProjectContext(directory, config.projectContextBudget, vcs, {
+              projectFiles: config.contextFiles,
+              globalFiles: config.contextGlobalFiles,
+              mode: config.contextReadMode,
+              includeGlobal: config.contextIncludeGlobal,
+            })
+          } catch {
+            projectContext = ""
           }
         }
 
@@ -274,6 +277,14 @@ export default Plugin.define({
         }
       },
       catalog: async (): Promise<CatalogResult> => readCatalog(ctx),
+      contextInfo: async (raw) => {
+        const input = (raw ?? {}) as { projectFiles?: string[]; globalFiles?: string[]; directory?: string }
+        return readContextInfo(
+          input.directory ?? ctx.location?.directory ?? "",
+          input.projectFiles,
+          input.globalFiles,
+        )
+      },
     })
 
     return () => registration.dispose()

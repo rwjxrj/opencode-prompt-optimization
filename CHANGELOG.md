@@ -2,6 +2,16 @@
 
 Notable changes, grouped by type (Added / Changed / Fixed / Removed). Version 0.3.2 onward follows this grouping; earlier entries are kept as-is.
 
+## 0.3.4 — 2026-12-01
+
+### Added
+- **Source-aware project context.** Rule files are now read per source — the project directory first, then the global OpenCode config dir (`$XDG_CONFIG_HOME/opencode` or `~/.config/opencode`) — so a rule file in your home directory or global config no longer leaks into every expansion. `package.json` and git facts still come from the project.
+- **Read files settings.** A new **Read files** section under Project context shows a Project card and a Global · OpenCode card, each listing its rule files with exists/missing status, per-file checkboxes, an add-file field, and **Reset defaults**. Choose **First match** (first existing file per source, with an optional fallback to global) or **Read all** (every enabled file, then budget-truncated). Defaults: the project whitelist and global `AGENTS.md`.
+- New plugin options `contextFiles`, `contextGlobalFiles`, `contextReadMode`, `contextIncludeGlobal`, and a `contextInfo` RPC the settings page uses to show each file's real path and status.
+
+### Fixed
+- **Unchecking a file removed the row.** The Read files checkbox now only toggles whether a file is read; unchecked files stay in the list instead of disappearing.
+
 ## 0.3.3 — 2026-11-30
 
 ### Changed

@@ -31,6 +31,10 @@ export const PromptOptimization = Rpc.define({
           modelPreference: { type: "string" },
           variant: { type: "string" },
           projectContext: { type: "boolean" },
+          projectContextFiles: { type: "array", items: { type: "string" } },
+          contextGlobalFiles: { type: "array", items: { type: "string" } },
+          contextReadMode: { enum: ["first", "all"] },
+          contextIncludeGlobal: { type: "boolean" },
           language: { enum: ["zh", "en", "input"] },
         },
         required: ["text", "mode", "round"],
@@ -88,6 +92,40 @@ export const PromptOptimization = Rpc.define({
           },
         },
         required: ["providers"],
+        additionalProperties: false,
+      },
+    },
+    contextInfo: {
+      input: {
+        type: "object",
+        properties: {
+          projectFiles: { type: "array", items: { type: "string" } },
+          globalFiles: { type: "array", items: { type: "string" } },
+          directory: { type: "string" },
+        },
+        additionalProperties: false,
+      },
+      output: {
+        type: "object",
+        properties: {
+          projectDir: { type: "string" },
+          globalDir: { type: "string" },
+          entries: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                source: { enum: ["project", "global"] },
+                name: { type: "string" },
+                path: { type: "string" },
+                exists: { type: "boolean" },
+              },
+              required: ["source", "name", "path", "exists"],
+              additionalProperties: false,
+            },
+          },
+        },
+        required: ["projectDir", "globalDir", "entries"],
         additionalProperties: false,
       },
     },
