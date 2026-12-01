@@ -22,7 +22,7 @@ export const PromptOptimization = Rpc.define({
         properties: {
           // The GUI masks `@refs` and a leading `/command` as `[[refN]]`; the reply must keep every placeholder.
           text: { type: "string" },
-          mode: { enum: ["concise", "full"] },
+          mode: { enum: ["concise", "balanced", "full"] },
           round: { type: "integer", minimum: 1 },
           previous: { type: "string" },
           sessionID: { type: "string" },

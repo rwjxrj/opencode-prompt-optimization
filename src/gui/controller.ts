@@ -353,13 +353,20 @@ export function createController(ctx: Ctx, draft: DraftComposer): Controller {
   }
 
   function toggleMode(): void {
-    const configured = ctx.options.mode === "full" ? "full" : "concise"
-    const current = ctx.stores.prefs.value.mode ?? configured
-    const next = current === "concise" ? "full" : "concise"
+    const order = ["concise", "balanced", "full"] as const
+    const configured = ctx.options.mode
+    const fallback =
+      configured === "concise" || configured === "balanced" || configured === "full"
+        ? configured
+        : "balanced"
+    const current = ctx.stores.prefs.value.mode ?? fallback
+    const next = order[(order.indexOf(current) + 1) % order.length]
     ctx.stores.prefs.update((draft) => {
       draft.mode = next
     })
-    info(next === "concise" ? "toast.modeConcise" : "toast.modeFull")
+    info(
+      next === "concise" ? "toast.modeConcise" : next === "balanced" ? "toast.modeBalanced" : "toast.modeFull",
+    )
   }
 
   return {

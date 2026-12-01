@@ -75,7 +75,7 @@ export function registerCommands(ctx: Ctx, controller: Controller, outline: Outl
     get title() {
       return ctx.t("command.mode")
     },
-    keywords: "prompt mode concise full",
+    keywords: "prompt mode concise balanced full",
     section: "prompt",
     run: () => controller.toggleMode(),
   }))

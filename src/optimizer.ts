@@ -181,11 +181,15 @@ export function cleanOutput(text: string): string {
 
 export type Validation = { ok: true } | { ok: false; reason: "empty" | "unchanged" | "too_large" }
 
+// Per-mode upper bound for the generated prompt; a runaway guard, not a length target.
+const OUTPUT_LIMITS: Record<Config["mode"], number> = { concise: 1500, balanced: 2500, full: 5000 }
+
 export function validateOutput(output: string, original: string, config: Config): Validation {
   const cleaned = output.trim()
   if (!cleaned) return { ok: false, reason: "empty" }
   if (cleaned === original.trim()) return { ok: false, reason: "unchanged" }
-  if (countChars(cleaned) > countChars(original) * config.maxGrowth && countChars(cleaned) > 2000) {
+  const limit = Math.max(OUTPUT_LIMITS[config.mode], countChars(original) * config.maxGrowth)
+  if (countChars(cleaned) > limit) {
     return { ok: false, reason: "too_large" }
   }
   return { ok: true }

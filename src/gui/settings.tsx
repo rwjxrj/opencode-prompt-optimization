@@ -422,15 +422,18 @@ function Settings() {
           </span>
           <select
             class="pe-select"
-            value={prefs.value.mode ?? "concise"}
+            value={prefs.value.mode ?? "balanced"}
             onChange={(event) => {
-              const mode = event.currentTarget.value === "full" ? "full" : "concise"
+              const next = event.currentTarget.value
+              const mode =
+                next === "concise" || next === "balanced" || next === "full" ? next : "balanced"
               prefs.update((draft) => {
                 draft.mode = mode
               })
             }}
           >
             <option value="concise">{ctx.t("settings.mode.concise")}</option>
+            <option value="balanced">{ctx.t("settings.mode.balanced")}</option>
             <option value="full">{ctx.t("settings.mode.full")}</option>
           </select>
         </div>

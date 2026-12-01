@@ -44,7 +44,7 @@ export const DEFAULT_SKIP_PATTERNS: RegExp[] = [
 
 export const DEFAULT_CONFIG: Config = {
   model: "auto",
-  mode: "concise",
+  mode: "balanced",
   maxRounds: 5,
   timeoutMs: 30000,
   maxGrowth: 5,
@@ -115,7 +115,8 @@ export function resolveConfig(options: PluginOptions = {}, overrides: ConfigOver
 
   return {
     model: typeof model === "string" && model.trim() ? model.trim() : DEFAULT_CONFIG.model,
-    mode: mode === "full" ? "full" : "concise",
+    mode:
+      mode === "concise" || mode === "balanced" || mode === "full" ? mode : DEFAULT_CONFIG.mode,
     maxRounds: numberOption(options.maxRounds, DEFAULT_CONFIG.maxRounds, 1),
     timeoutMs: numberOption(options.timeoutMs, DEFAULT_CONFIG.timeoutMs, 500),
     maxGrowth: numberOption(options.maxGrowth, DEFAULT_CONFIG.maxGrowth, 1),

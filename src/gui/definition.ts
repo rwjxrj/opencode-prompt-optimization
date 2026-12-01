@@ -9,7 +9,7 @@ export const DEFAULT_GLOBAL_FILES = DEFAULT_GLOBAL_CONTEXT_FILES
 export const REPO_URL = "https://github.com/rwjxrj/opencode-prompt-optimization"
 
 type Prefs = {
-  mode?: "concise" | "full"
+  mode?: "concise" | "balanced" | "full"
   model?: string
   variant?: string
   projectContext?: boolean
@@ -26,7 +26,9 @@ type Prefs = {
 }
 
 const prefsSchema = Schema.Struct({
-  mode: Schema.optional(Schema.Union([Schema.Literal("concise"), Schema.Literal("full")])),
+  mode: Schema.optional(
+    Schema.Union([Schema.Literal("concise"), Schema.Literal("balanced"), Schema.Literal("full")]),
+  ),
   model: Schema.optional(Schema.String),
   variant: Schema.optional(Schema.String),
   projectContext: Schema.optional(Schema.Boolean),
@@ -79,7 +81,8 @@ export const definition = Plugin.define({
       "toast.noVersions": "No expanded versions yet",
       "toast.restored": "Original restored",
       "toast.modeConcise": "Mode: concise",
-      "toast.modeFull": "Mode: full",
+      "toast.modeBalanced": "Mode: balanced",
+      "toast.modeFull": "Mode: detailed",
       "action.undo": "Undo",
       "action.regenerate": "Regenerate",
       "action.star": "Star on GitHub",
@@ -88,8 +91,9 @@ export const definition = Plugin.define({
       "settings.shortcut": "Shortcut",
       "settings.shortcut.unbound": "unbound (Settings > Shortcuts)",
       "settings.mode": "Mode",
-      "settings.mode.concise": "Concise (~800 chars)",
-      "settings.mode.full": "Full expansion",
+      "settings.mode.concise": "Concise",
+      "settings.mode.balanced": "Balanced (default)",
+      "settings.mode.full": "Detailed",
       "settings.language": "Output language",
       "settings.language.help": "Language the optimized prompt is written in. Follow app uses your desktop language.",
       "settings.language.auto": "Follow app language",
@@ -179,8 +183,9 @@ export const definition = Plugin.define({
       "toast.edited": "内容已修改，未恢复",
       "toast.noVersions": "还没有扩展版本",
       "toast.restored": "已恢复原文",
-      "toast.modeConcise": "模式：简洁",
-      "toast.modeFull": "模式：充分展开",
+      "toast.modeConcise": "模式：精简",
+      "toast.modeBalanced": "模式：默认",
+      "toast.modeFull": "模式：详细",
       "action.undo": "撤销",
       "action.regenerate": "重生成",
       "action.star": "在 GitHub 上 Star",
@@ -189,8 +194,9 @@ export const definition = Plugin.define({
       "settings.shortcut": "快捷键",
       "settings.shortcut.unbound": "未绑定 (Settings > Shortcuts)",
       "settings.mode": "模式",
-      "settings.mode.concise": "简洁（约 800 字符）",
-      "settings.mode.full": "充分展开",
+      "settings.mode.concise": "精简",
+      "settings.mode.balanced": "默认",
+      "settings.mode.full": "详细",
       "settings.language": "输出语言",
       "settings.language.help": "优化结果使用的语言。跟随界面会按桌面语言自动选择中/英。",
       "settings.language.auto": "跟随界面语言",

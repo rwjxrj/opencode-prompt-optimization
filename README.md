@@ -66,7 +66,7 @@
 
 | Area | Capabilities |
 |---|---|
-| **Prompt Expansion** | Expands vague drafts into structured **Goal, Scope, Context, Requirements, Deliverables, and Acceptance** sections; supports **Concise** (~800 chars) and **Full** modes. |
+| **Prompt Expansion** | Expands vague drafts into structured **Goal, Scope, Context, Requirements, Deliverables, and Acceptance** sections; supports **Concise**, **Balanced** (default), and **Detailed** modes with different length targets. |
 | **In-Place Editing** | Writes the expanded prompt directly back into the composer for review; keeps up to **5 versions** in memory with **Undo** and **Regenerate** toast actions. |
 | **Reference Preservation** | Masks `@file` mentions, attached references, and leading `/command` tokens as `[[refN]]` before calling the model, then restores them as real clickable chips. |
 | **Visual Feedback** | Toolbar button displays a rotating gradient ring and animated composer border while expanding, flipping to a green checkmark on completion. |
@@ -297,7 +297,7 @@ Open **Settings > Prompt Optimization** (or command `prompt-optimization.setting
 
 | Setting | Description |
 |---|---|
-| **Mode** | `concise` (~800 chars) or `full` |
+| **Mode** | `concise` (short), `balanced` (default), or `full` (detailed); controls the target length in the prompt |
 | **Output language** | Follow app locale (default), pin English or Chinese, or follow the draft's input language |
 | **Model** | Search connected providers/models via the `catalog` RPC, pick `auto` / `composer`, or type `provider/model` |
 | **Thinking** | Reasoning effort (`variant`) for expansions; empty follows the composer |
@@ -312,10 +312,10 @@ Open **Settings > Prompt Optimization** (or command `prompt-optimization.setting
 | Key | Default | Description |
 |---|---|---|
 | `model` | `"auto"` | `"auto"`, `"composer"`, or `"provider/model"` |
-| `mode` | `"concise"` | `"concise"` or `"full"` |
+| `mode` | `"balanced"` | `"concise"`, `"balanced"`, or `"full"` |
 | `maxRounds` | `5` | Max generated versions per draft (including v1) |
 | `timeoutMs` | `30000` | Abort expansion and keep draft untouched after timeout |
-| `maxGrowth` | `5` | Reject output larger than `original × maxGrowth` **and** > 2000 chars |
+| `maxGrowth` | `5` | Reject output above `max(per-mode ceiling, original × maxGrowth)`; ceilings are concise 1500, balanced 2500, full 5000 |
 | `minChars` | `10` | Skip drafts shorter than this (including references) |
 | `maxPromptChars` | `6000` | Skip drafts longer than this |
 | `skipPatterns` | built-in | Array of regex strings; replaces the built-in skip list |

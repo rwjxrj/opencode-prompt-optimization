@@ -34,7 +34,7 @@ describe("buildPrompt", () => {
 
     expect(prompt).toContain("【项目上下文】")
     expect(prompt).toContain("【待改写】\n帮我加个状态栏")
-    expect(prompt).toContain("简洁模式")
+    expect(prompt).toContain("精简模式")
   })
 
   it("adds regeneration instructions", () => {

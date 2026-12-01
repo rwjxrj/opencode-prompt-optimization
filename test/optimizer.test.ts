@@ -152,7 +152,7 @@ describe("validateOutput", () => {
 
   it("rejects extreme growth", () => {
     const original = "做一个看板"
-    const output = "内容".repeat(1200)
+    const output = "内容".repeat(3000)
     expect(validateOutput(output, original, config).ok).toBe(false)
   })
 
@@ -160,5 +160,15 @@ describe("validateOutput", () => {
     expect(validateOutput("目标：做一个数据看板，包含筛选和导出。", "帮我做个数据看板", config).ok).toBe(
       true,
     )
+  })
+
+  it("accepts short input whose output exceeds 5x but stays under the mode ceiling", () => {
+    const concise = resolveConfig({ mode: "concise" })
+    expect(validateOutput("内容".repeat(500), "做个看板", concise).ok).toBe(true)
+  })
+
+  it("rejects output above the mode ceiling", () => {
+    const concise = resolveConfig({ mode: "concise" })
+    expect(validateOutput("内容".repeat(800), "做个看板", concise).ok).toBe(false)
   })
 })

@@ -14,7 +14,7 @@ export const DEFAULT_PROMPT = `你是提示词增强器。输入是用户的原�
 - 不添加无关要求、没有依据的事实、多余的章节。
 - 去除口语冗余与重复。
 
-【输出格式】固定为下面六节，按此顺序输出，每节用 ## 二级标题，标题文字和顺序不得改动，不得增删章节：
+【输出格式】固定为下面六节，按此顺序输出，每节用 ## 二级标题，标题文字和顺序不得改动，不得增删章节；每节正文最多 1~2 句话，整体保持精简：
 ## 目标
 一句话说清要达成什么
 ## 范围
@@ -94,7 +94,7 @@ export function selectPrompt(modelID: string | undefined, prompts: Record<string
 
 export type BuildPromptInput = {
   text: string
-  mode: "concise" | "full"
+  mode: "concise" | "balanced" | "full"
   structured: boolean
   previous?: string
   round: number
@@ -118,9 +118,14 @@ export function buildPrompt(input: BuildPromptInput): string {
   }
 
   if (input.mode === "concise") {
-    parts.push("【长度】简洁模式：目标约 800 字符以内，信息完整优先于凑长度。")
+    parts.push("【长度】精简模式：总字数约 300 字，最多不超过 600 字。")
+    parts.push(
+      "【格式】精简模式覆盖上文的六节要求：只输出三段，依次为「## 目标」「## 要求」「## 验收」，每段一句话，不要写其他章节。",
+    )
+  } else if (input.mode === "balanced") {
+    parts.push("【长度】默认模式：目标约 700 字，每节正文 1~2 句，整体保持精简。")
   } else {
-    parts.push("【长度】充分展开模式：不限长度，但不要添加没有依据的内容。")
+    parts.push("【长度】详细模式：目标约 1500 字，可充分展开，但不要添加没有依据的内容。")
   }
 
   if (input.structured) {

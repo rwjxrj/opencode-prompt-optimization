@@ -1,6 +1,6 @@
 import type { DraftDoc } from "./optimizer.js"
 
-export type Mode = "concise" | "full"
+export type Mode = "concise" | "balanced" | "full"
 
 export type ContextReadMode = "first" | "all"
 

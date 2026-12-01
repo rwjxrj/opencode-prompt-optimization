@@ -2,6 +2,16 @@
 
 Notable changes, grouped by type (Added / Changed / Fixed / Removed). Version 0.3.2 onward follows this grouping; earlier entries are kept as-is.
 
+## 0.3.6 — 2026-12-01
+
+### Added
+
+- **Three expansion modes.** Settings > Mode now offers **Concise**, **Balanced** (default), and **Detailed** instead of a single character target. Concise aims at ~300 chars in three sections, Balanced at ~700 in six, Detailed at ~1500. The toggle command cycles through all three.
+
+### Changed
+
+- **Large-output guard.** The validator no longer rejects a normal expansion just because a short draft grew more than 5×. It now rejects only above a per-mode ceiling (concise 1500, balanced 2500, full 5000) or `original × maxGrowth`, whichever is larger, fixing false `invalid_too_large` failures.
+
 ## 0.3.5 — 2026-12-01
 
 ### Changed
