@@ -6,6 +6,7 @@
 
 [![CI](https://github.com/rwjxrj/opencode-prompt-optimization/actions/workflows/ci.yml/badge.svg)](https://github.com/rwjxrj/opencode-prompt-optimization/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/opencode-prompt-optimization?color=cb3837)](https://www.npmjs.com/package/opencode-prompt-optimization)
+[![npm downloads](https://img.shields.io/npm/dm/opencode-prompt-optimization?color=cb3837&label=downloads%2Fmo)](https://www.npmjs.com/package/opencode-prompt-optimization)
 [![OpenCode Desktop](https://img.shields.io/badge/OpenCode_Desktop-2.2.5-8b5cf6)](https://opencode.ai)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
 
