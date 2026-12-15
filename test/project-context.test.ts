@@ -211,6 +211,24 @@ describe("readProjectContext sources", () => {
       await rm(project, { recursive: true, force: true })
     }
   })
+
+  it("reads no rule files when the enabled list is empty", async () => {
+    const project = await mkdtemp(join(tmpdir(), "prompt-optimization-project-"))
+    try {
+      await writeFile(join(project, "AGENTS.md"), "default-marker")
+      clearProjectContextCache()
+
+      const context = await readProjectContext(project, 2048, undefined, {
+        includeGlobal: false,
+        projectFiles: [],
+      })
+      expect(context).not.toContain("default-marker")
+      expect(context).toBe("")
+    } finally {
+      await rm(project, { recursive: true, force: true })
+      clearProjectContextCache()
+    }
+  })
 })
 
 describe("readContextInfo", () => {

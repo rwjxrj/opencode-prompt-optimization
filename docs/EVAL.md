@@ -28,7 +28,7 @@ Run each draft through the toolbar icon, the command palette, or `/expand`, then
 ## A/B checks
 
 1. Same 10 drafts with `projectContext: false`, then `true`.
-2. Same 10 drafts with the default prompt, then a `*gpt*` or `*claude*` family prompt.
+2. Old vs new prompt template (same model, same drafts, scored blind on the same rubric).
 3. Record: latency, character change, whether you kept the result, whether you pressed Regenerate.
 
 The target is not “longer”. The target is “the next model can start without asking a clarifying question that the draft could have answered”.

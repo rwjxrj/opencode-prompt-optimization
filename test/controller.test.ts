@@ -120,4 +120,38 @@ describe("controller.expand outcome", () => {
     expect(sent.projectContextFiles).toContain("MY.md")
     expect(sent.projectContextFiles).not.toContain("CLAUDE.md")
   })
+
+  it("sends an empty file list when every context file is disabled", async () => {
+    const run = setup(() => ({ ok: true, text: "EXPANDED" }), TEXT, {
+      contextDisabledFiles: [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        ".cursorrules",
+        ".windsurfrules",
+        "CONVENTIONS.md",
+        ".github/copilot-instructions.md",
+      ],
+      contextDisabledGlobalFiles: ["AGENTS.md"],
+    })
+
+    await expect(run.controller.expand()).resolves.toBe("done")
+    const sent = run.rpcInputs[0] as unknown as {
+      projectContextFiles: string[]
+      contextGlobalFiles: string[]
+    }
+    expect(sent.projectContextFiles).toEqual([])
+    expect(sent.contextGlobalFiles).toEqual([])
+  })
+
+  it("restores the draft that was in the composer before /expand <text>", async () => {
+    const original = "原来的草稿内容，足够长用于扩展"
+    const run = setup(() => ({ ok: true, text: "EXPANDED RESULT" }), original)
+
+    await expect(run.controller.expand("这是一段通过命令传入的新内容，足够长")).resolves.toBe("done")
+    expect(run.text()).toBe("EXPANDED RESULT")
+
+    run.controller.restore()
+    expect(run.text()).toBe(original)
+  })
 })

@@ -2,6 +2,21 @@
 
 Notable changes, grouped by type (Added / Changed / Fixed / Removed). Version 0.3.2 onward follows this grouping; earlier entries are kept as-is.
 
+## 0.3.7 — 2026-12-15
+
+### Changed
+
+- **Composed expansion prompt.** `buildPrompt` now assembles one consistent prompt instead of appending override patches: output language is selected once, the fixed six-section format is replaced by optional sections with no "未指定" placeholders, and project context may anchor real commands, paths, and constraints from the rule files.
+- **One template for every model.** Removed the built-in `*gpt*` and `*claude*` prompt families; all models use the same template unless you override it via `prompts` globs.
+- **Information density instead of word targets.** Removed the ~300/700/1500 character goals; `concise` is the minimal tier and `balanced`/`full` share the standard tier, with length following the amount of information.
+- **Regeneration guidance.** Round 2+ now builds on the previous version (fill gaps, drop redundancy) instead of forcing a different wording for its own sake.
+
+### Fixed
+
+- **`contextFiles` option and empty file lists.** The documented `contextFiles` option is now read, and an explicit empty list (all read-file checkboxes off) no longer falls back to the default rule files.
+- **`/expand <text>` undo.** Undo now restores the draft that was in the composer before the command ran.
+- **Custom prompt priority.** User-defined `prompts` patterns are matched before built-in model globs and can override them.
+
 ## 0.3.6 — 2026-12-01
 
 ### Added

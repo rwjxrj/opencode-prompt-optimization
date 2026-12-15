@@ -15,6 +15,17 @@ import {
 
 const config = resolveConfig({})
 
+describe("resolveConfig", () => {
+  it("treats an explicit empty context file list as no files", () => {
+    expect(resolveConfig({ contextFiles: [] }).contextFiles).toEqual([])
+    expect(resolveConfig({ contextGlobalFiles: [] }).contextGlobalFiles).toEqual([])
+  })
+
+  it("reads the documented contextFiles plugin option", () => {
+    expect(resolveConfig({ contextFiles: ["RULES.md"] }).contextFiles).toEqual(["RULES.md"])
+  })
+})
+
 describe("shouldSkip", () => {
   it("skips empty input silently", () => {
     const result = shouldSkip("   ", config)

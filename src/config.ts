@@ -79,8 +79,8 @@ function booleanOption(value: unknown, fallback: boolean): boolean {
 
 function stringArrayOption(value: unknown, fallback: string[]): string[] {
   if (!Array.isArray(value)) return fallback
-  const list = value.filter((entry): entry is string => typeof entry === "string" && entry.trim() !== "")
-  return list.length > 0 ? list : fallback
+  // An explicit empty list means "no files" (every checkbox disabled), not the default list.
+  return value.filter((entry): entry is string => typeof entry === "string" && entry.trim() !== "")
 }
 
 function compilePatterns(value: unknown): RegExp[] {
@@ -98,10 +98,15 @@ function compilePatterns(value: unknown): RegExp[] {
 }
 
 function mergePrompts(value: unknown): Record<string, string> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return DEFAULT_PROMPTS
-  const merged: Record<string, string> = { ...DEFAULT_PROMPTS }
-  for (const [key, prompt] of Object.entries(value)) {
-    if (typeof prompt === "string" && prompt.trim()) merged[key] = prompt
+  // Keep user rules ahead of the built-in default so any custom glob wins.
+  const merged: Record<string, string> = {}
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    for (const [key, prompt] of Object.entries(value)) {
+      if (typeof prompt === "string" && prompt.trim()) merged[key] = prompt
+    }
+  }
+  for (const [key, prompt] of Object.entries(DEFAULT_PROMPTS)) {
+    if (!(key in merged)) merged[key] = prompt
   }
   return merged
 }
@@ -130,7 +135,7 @@ export function resolveConfig(options: PluginOptions = {}, overrides: ConfigOver
       0,
     ),
     contextFiles: stringArrayOption(
-      overrides.projectContextFiles ?? options.projectContextFiles,
+      overrides.projectContextFiles ?? options.contextFiles,
       DEFAULT_CONFIG.contextFiles,
     ),
     contextGlobalFiles: stringArrayOption(

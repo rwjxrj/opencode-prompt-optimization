@@ -106,12 +106,12 @@ async function readRules(
 }
 
 function normalizeFiles(files: string[] | undefined, fallback: string[]): string[] {
-  if (!Array.isArray(files)) return fallback
-  const cleaned = files
-    .filter((file): file is string => typeof file === "string")
-    .map((file) => file.trim())
-    .filter((file) => file && !file.includes("..") && !/^([A-Za-z]:|[\\/])/.test(file))
-  return cleaned.length > 0 ? cleaned : fallback
+  return Array.isArray(files)
+    ? files
+        .filter((file): file is string => typeof file === "string")
+        .map((file) => file.trim())
+        .filter((file) => file && !file.includes("..") && !/^([A-Za-z]:|[\\/])/.test(file))
+    : fallback
 }
 
 /** The opencode config dir: honors XDG_CONFIG_HOME, else <home>/.config, never a hard-coded drive. */

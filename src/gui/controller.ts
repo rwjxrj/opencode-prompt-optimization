@@ -168,9 +168,8 @@ export function createController(ctx: Ctx, draft: DraftComposer): Controller {
     const config = currentConfig()
     const variant = ctx.stores.prefs.value.variant?.trim()
     const hasInput = typeof input === "string" && input.trim().length > 0
-    const doc = hasInput
-      ? documentFromText(input!.trim())
-      : readEditorDoc() ?? documentFromText(current.composer.text())
+    const editorDoc = readEditorDoc() ?? documentFromText(current.composer.text())
+    const doc = hasInput ? documentFromText(input!.trim()) : editorDoc
 
     if (!documentText(doc).trim()) return "skipped"
 
@@ -180,7 +179,8 @@ export function createController(ctx: Ctx, draft: DraftComposer): Controller {
       return "skipped"
     }
 
-    const run = hasInput ? store.start(current.key, doc) : store.sync(current.key, doc)
+    // `/expand <text>` replaces whatever was in the composer, so keep that draft as the undo target.
+    const run = hasInput ? store.start(current.key, editorDoc) : store.sync(current.key, doc)
 
     let round = 1
     let previous: string | undefined
@@ -252,7 +252,7 @@ export function createController(ctx: Ctx, draft: DraftComposer): Controller {
       write(current, expanded)
       store.push(current.key, run.original, expanded)
 
-      const before = countChars(documentText(run.original))
+      const before = countChars(documentText(doc))
       const after = countChars(documentText(expanded))
       // Ask for a star once, on the first successful expansion, by adding it to
       // the success toast instead of a second toast. The flag is set when shown,

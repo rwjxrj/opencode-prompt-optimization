@@ -31,7 +31,7 @@
 - **Designed for:** OpenCode Desktop users who write natural-language prompts and want a structured first draft without leaving the composer.
 - **You stay in control:** `@` mentions stay real chips, up to 5 versions remain undoable in memory, and **you** press Enter to send.
 - **Zero side effects:** Never sends messages automatically, never writes session history, and never proxies model credentials.
-- **Status:** Experimental (`opencode-prompt-optimization@0.3.5` on npm). The OpenCode Desktop GUI plugin API is marked experimental upstream; pin the OpenCode version you test against.
+- **Status:** Experimental (`opencode-prompt-optimization@0.3.7` on npm). The OpenCode Desktop GUI plugin API is marked experimental upstream; pin the OpenCode version you test against.
 
 ---
 
@@ -71,7 +71,7 @@
 | **In-Place Editing** | Writes the expanded prompt directly back into the composer for review; keeps up to **5 versions** in memory with **Undo** and **Regenerate** toast actions. |
 | **Reference Preservation** | Masks `@file` mentions, attached references, and leading `/command` tokens as `[[refN]]` before calling the model, then restores them as real clickable chips. |
 | **Visual Feedback** | Toolbar button displays a rotating gradient ring and animated composer border while expanding, flipping to a green checkmark on completion. |
-| **Model & Thinking** | Pick a specific `provider/model` and reasoning effort (`Thinking`) in Settings, or leave empty to follow the composer; supports `*gpt*` and `*claude*` prompt families. |
+| **Model & Thinking** | Pick a specific `provider/model` and reasoning effort (`Thinking`) in Settings, or leave empty to follow the composer; every model uses the same prompt template. |
 | **Project Context** | Optionally reads `package.json`, rule files, and the current git branch/changed files. Rule files are read per source — your project first, then the global OpenCode config dir — and you choose which files to read in **Settings > Read files**. |
 | **Bilingual & Output Language** | Ships English and Simplified Chinese UI; output language defaults to the app locale and can be pinned to English, Chinese, or input language. |
 | **Session Outline *(Experimental)*** | Optional right-hand panel listing your messages in the current session with click-to-scroll, active highlight, **Load earlier**, and **Latest** controls. |
@@ -158,7 +158,7 @@ Add the plugin to your **global** OpenCode configuration (Desktop loads GUI plug
 opencode plugin add opencode-prompt-optimization
 ```
 
-To pin a specific version, append it (for example, `opencode plugin add opencode-prompt-optimization@0.3.5`). A bare name stays on the installed version; `opencode plugin update` upgrades to the latest release.
+To pin a specific version, append it (for example, `opencode plugin add opencode-prompt-optimization@0.3.7`). A bare name stays on the installed version; `opencode plugin update` upgrades to the latest release.
 
 Or configure `opencode.jsonc` manually:
 
@@ -192,7 +192,7 @@ With custom options:
 If you manage packages yourself, install via npm and point `opencode.jsonc` to the absolute directory (OpenCode does not scan `node_modules` automatically):
 
 ```bash
-npm install opencode-prompt-optimization@0.3.5
+npm install opencode-prompt-optimization@0.3.7
 ```
 
 ```jsonc
@@ -298,7 +298,7 @@ Open **Settings > Prompt Optimization** (or command `prompt-optimization.setting
 
 | Setting | Description |
 |---|---|
-| **Mode** | `concise` (short), `balanced` (default), or `full` (detailed); controls the target length in the prompt |
+| **Mode** | `concise` (minimal), `balanced` (default), or `full`; concise keeps only essentials, balanced/full share the standard density and have no fixed word target |
 | **Output language** | Follow app locale (default), pin English or Chinese, or follow the draft's input language |
 | **Model** | Search connected providers/models via the `catalog` RPC, pick `auto` / `composer`, or type `provider/model` |
 | **Thinking** | Reasoning effort (`variant`) for expansions; empty follows the composer |
@@ -327,7 +327,7 @@ Open **Settings > Prompt Optimization** (or command `prompt-optimization.setting
 | `contextReadMode` | `"first"` | `"first"` (first existing file per source) or `"all"` (read every enabled file) |
 | `contextIncludeGlobal` | `true` | In `first` mode, fall back to the global config dir when the project has no matching file |
 | `draftFallback` | `true` | Enable DOM fallback on Home / unmounted draft pages |
-| `prompts` | built-in | Map of glob → prompt template (includes `*gpt*` and `*claude*`) |
+| `prompts` | built-in | Map of glob → prompt template; every model uses the same built-in template unless you override it |
 
 <details>
 <summary>Model selection &amp; project context details</summary>

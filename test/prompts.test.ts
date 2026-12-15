@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { buildPrompt, matchesGlob, selectPrompt } from "../src/prompts.js"
+import { resolveConfig } from "../src/config.js"
+import { buildPrompt, DEFAULT_PROMPT, matchesGlob, selectPrompt } from "../src/prompts.js"
 import { DEFAULT_PROMPTS } from "../src/prompts.js"
 
 describe("matchesGlob", () => {
@@ -11,12 +12,14 @@ describe("matchesGlob", () => {
 })
 
 describe("selectPrompt", () => {
-  it("uses the family prompt when it matches", () => {
-    expect(selectPrompt("openai/gpt-5", DEFAULT_PROMPTS)).toBe(DEFAULT_PROMPTS["*gpt*"])
+  it("uses the same default template for every model", () => {
+    expect(selectPrompt("openai/gpt-5", DEFAULT_PROMPTS)).toBe(DEFAULT_PROMPT)
+    expect(selectPrompt("anthropic/claude-sonnet-5", DEFAULT_PROMPTS)).toBe(DEFAULT_PROMPT)
+    expect(selectPrompt("unknown/model", DEFAULT_PROMPTS)).toBe(DEFAULT_PROMPT)
   })
 
-  it("falls back to default", () => {
-    expect(selectPrompt("unknown/model", DEFAULT_PROMPTS)).toBe(DEFAULT_PROMPTS.default)
+  it("falls back to default when there is no model id", () => {
+    expect(selectPrompt(undefined, DEFAULT_PROMPTS)).toBe(DEFAULT_PROMPT)
   })
 })
 
@@ -34,7 +37,32 @@ describe("buildPrompt", () => {
 
     expect(prompt).toContain("【项目上下文】")
     expect(prompt).toContain("【待改写】\n帮我加个状态栏")
-    expect(prompt).toContain("精简模式")
+    expect(prompt).toContain("极简模式")
+  })
+
+  it("builds one consistent prompt without override patches or fake length targets", () => {
+    for (const mode of ["concise", "balanced", "full"] as const) {
+      const prompt = buildPrompt({
+        text: "修一下登录按钮在窄屏下的错位",
+        mode,
+        structured: false,
+        round: 1,
+        projectContext: "测试命令：npm test",
+        prompts: DEFAULT_PROMPTS,
+      })
+
+      expect(prompt).not.toContain("覆盖上文")
+      expect(prompt).not.toContain("约 700 字")
+      expect(prompt).not.toContain("约 1500 字")
+      expect(prompt).toContain("按需使用以下二级标题")
+      expect(prompt).toContain('不要写"未指定"')
+      expect(prompt).toContain("提取与当前任务相关的真实命令")
+    }
+  })
+
+  it("lets a custom pattern override a built-in model glob", () => {
+    const prompts = resolveConfig({ prompts: { "*gpt*": "CUSTOM" } }).prompts
+    expect(selectPrompt("openai/gpt-5", prompts)).toBe("CUSTOM")
   })
 
   it("adds regeneration instructions", () => {

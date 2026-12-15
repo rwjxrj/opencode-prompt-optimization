@@ -31,7 +31,7 @@
 - **适用人群：** 使用 OpenCode Desktop、习惯用自然语言描述需求并希望直接获得结构化初稿的开发者。
 - **完全可控：** `@` 引用保持为真实的 mention 芯片，当前窗口内存保留最近 5 个可撤销版本，发送仍由**你自己**按 Enter 决定。
 - **零副作用：** 不会自动发送消息、不会写入会话历史，也不会代理任何模型凭据。
-- **当前状态：** 实验版（npm 已发布 `opencode-prompt-optimization@0.3.5`）。OpenCode Desktop 的 GUI 插件 API 仍为 experimental，建议锁定所测试的 OpenCode 版本。
+- **当前状态：** 实验版（npm 已发布 `opencode-prompt-optimization@0.3.7`）。OpenCode Desktop 的 GUI 插件 API 仍为 experimental，建议锁定所测试的 OpenCode 版本。
 
 ---
 
@@ -71,7 +71,7 @@
 | **原地写回与版本栈** | 结果直接写回 composer 便于继续编辑；当前窗口内存保留最多 **5 个版本**，toast 提供**撤销**与**重生成**按钮。 |
 | **引用与命令无损保留** | 调用模型前将 `@file` 引用、附件及开头的 `/command` 掩码为 `[[refN]]`，返回后原样还原为可点击的 mention 芯片。 |
 | **直观的动效反馈** | 扩写时工具栏图标显示旋转渐变光环、composer 边框呈现流光动效，完成后变为绿色对勾。 |
-| **模型与思考强度** | 可在设置页指定 `provider/model` 及思考强度（Thinking / `variant`），留空则跟随 composer；内置 `*gpt*` 与 `*claude*` 提示词家族。 |
+| **模型与思考强度** | 可在设置页指定 `provider/model` 及思考强度（Thinking / `variant`），留空则跟随 composer；所有模型使用同一套提示词模板。 |
 | **项目上下文感知** | 按严格白名单读取 `package.json`、规则文件与当前 git 分支/改动文件；规则文件按来源读取——先项目、再全局 OpenCode 配置目录，并可在设置页选择读取哪些文件。 |
 | **双语与输出语言** | 内置英文与简体中文界面文案；输出语言默认跟随应用界面语言，也可固定中文、英文或跟随草稿输入语言。 |
 | **会话目录 *(实验)*** | 可选右侧面板，按顺序列出当前会话中你发出的消息，支持点击跳转、阅读位置高亮、**加载更早**与**最新**。 |
@@ -162,7 +162,7 @@
 opencode plugin add opencode-prompt-optimization
 ```
 
-如需锁定版本可追加版本号（例如 `opencode plugin add opencode-prompt-optimization@0.3.5`）；不带版本号时停留在安装版本，可通过 `opencode plugin update` 更新到最新版。
+如需锁定版本可追加版本号（例如 `opencode plugin add opencode-prompt-optimization@0.3.7`）；不带版本号时停留在安装版本，可通过 `opencode plugin update` 更新到最新版。
 
 也可以手动编辑 `opencode.jsonc`：
 
@@ -196,7 +196,7 @@ opencode plugin add opencode-prompt-optimization
 如果你自行管理依赖安装，请使用 npm 安装并将绝对路径写入配置（OpenCode 不会自动扫描 `node_modules`）：
 
 ```bash
-npm install opencode-prompt-optimization@0.3.5
+npm install opencode-prompt-optimization@0.3.7
 ```
 
 ```jsonc
@@ -302,7 +302,7 @@ prompt-optimization.settings
 
 | 设置项 | 说明 |
 |---|---|
-| **Mode** | `concise`（精简）、`balanced`（默认）或 `full`（详细），决定提示词的目标长度 |
+| **Mode** | `concise`（极简）、`balanced`（默认）或 `full`；极简只保留必要信息，默认与详细共用标准信息密度，不设固定字数目标 |
 | **输出语言** | 跟随界面语言（默认）、固定中文/英文，或跟随草稿输入语言 |
 | **Model** | 通过 `catalog` RPC 搜索已连接的供应商/模型，选择 `auto` / `composer`，或直接输入 `provider/model` |
 | **Thinking** | 扩写时的思考强度（`variant`）；留空跟随 composer |
@@ -331,7 +331,7 @@ prompt-optimization.settings
 | `contextReadMode` | `"first"` | `"first"`（每来源取第一个存在的文件）或 `"all"`（读取所有启用文件） |
 | `contextIncludeGlobal` | `true` | 命中即停模式下，项目没有匹配文件时回退全局配置目录 |
 | `draftFallback` | `true` | 是否在 Home / 未挂载草稿页启用 DOM 回退适配器 |
-| `prompts` | 内置 | glob → 提示词模板映射（内置 `*gpt*` 与 `*claude*`） |
+| `prompts` | 内置 | glob → 提示词模板映射；未自定义时所有模型共用同一套内置模板 |
 
 <details>
 <summary>查看模型选择与项目感知白名单详情</summary>
